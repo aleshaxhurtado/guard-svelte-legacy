@@ -33,9 +33,17 @@ Aplicación Svelte con arquitectura Atomic Design, integración con Firebase y C
    pnpm install
    ```
 
-3. **Configurar Firebase**
+3. **Configurar Firebase** (Opcional)
 
-   El proyecto está configurado para usar Firebase. Sigue estos pasos:
+   ⚠️ **Importante:** Firebase está instalado como dependencia pero **NO se está usando actualmente** en el código. El proyecto funciona perfectamente sin configurar Firebase.
+   
+   Solo necesitas configurar Firebase cuando vayas a usar servicios como:
+   - Autenticación (Firebase Auth)
+   - Base de datos (Firestore)
+   - Hosting
+   - Storage
+   
+   Si necesitas usar Firebase, sigue estos pasos:
 
    **Opción A: Si trabajas en el proyecto existente (condaty-app)**
    
@@ -102,6 +110,8 @@ Aplicación Svelte con arquitectura Atomic Design, integración con Firebase y C
    c. Sigue los pasos d y e de la Opción A con tus propias credenciales
    
    **📚 Documentación completa:** Ver `docs/FIREBASE.md` para más detalles sobre reglas, índices y deploy.
+   
+   **💡 Nota:** Si no vas a usar Firebase aún, puedes saltarte este paso y continuar con el desarrollo. La app funcionará normalmente sin Firebase configurado.
 
 4. **Configurar Cursor/VS Code**
    - El archivo `.cursorrules` está incluido y se aplicará automáticamente en Cursor
