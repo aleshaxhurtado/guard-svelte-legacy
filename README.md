@@ -33,9 +33,75 @@ Aplicación Svelte con arquitectura Atomic Design, integración con Firebase y C
    pnpm install
    ```
 
-3. **Configurar Firebase** (si es necesario)
-   - El archivo `.firebaserc` ya está incluido
-   - Configura tus credenciales de Firebase según la documentación en `docs/FIREBASE.md`
+3. **Configurar Firebase**
+
+   El proyecto está configurado para usar Firebase. Sigue estos pasos:
+
+   **Opción A: Si trabajas en el proyecto existente (condaty-app)**
+   
+   a. Instalar Firebase CLI (si no lo tienes):
+   ```bash
+   pnpm add -g firebase-tools
+   ```
+   
+   b. Iniciar sesión en Firebase:
+   ```bash
+   firebase login
+   ```
+   
+   c. Verificar que estás conectado al proyecto correcto:
+   ```bash
+   firebase projects:list
+   ```
+   
+   El proyecto configurado es `condaty-app` (verificado en `.firebaserc`).
+   
+   d. Crear archivo de inicialización de Firebase:
+   
+   Crea `src/lib/firebase.js` con la configuración del proyecto:
+   ```javascript
+   import { initializeApp } from 'firebase/app';
+   import { getFirestore } from 'firebase/firestore';
+   import { getAuth } from 'firebase/auth';
+   
+   const firebaseConfig = {
+     apiKey: "TU_API_KEY",
+     authDomain: "condaty-app.firebaseapp.com",
+     projectId: "condaty-app",
+     storageBucket: "condaty-app.appspot.com",
+     messagingSenderId: "TU_SENDER_ID",
+     appId: "TU_APP_ID"
+   };
+   
+   const app = initializeApp(firebaseConfig);
+   export const db = getFirestore(app);
+   export const auth = getAuth(app);
+   export default app;
+   ```
+   
+   e. Obtener las credenciales:
+   - Ve a [Firebase Console](https://console.firebase.google.com/)
+   - Selecciona el proyecto `condaty-app`
+   - Ve a ⚙️ Configuración del proyecto
+   - En "Tus aplicaciones" → selecciona la app web o crea una nueva
+   - Copia la configuración y reemplaza los valores en `src/lib/firebase.js`
+   
+   **Opción B: Si quieres usar tu propio proyecto Firebase**
+   
+   a. Crea un nuevo proyecto en [Firebase Console](https://console.firebase.google.com/)
+   
+   b. Actualiza `.firebaserc` con tu project ID:
+   ```json
+   {
+     "projects": {
+       "default": "tu-proyecto-id"
+     }
+   }
+   ```
+   
+   c. Sigue los pasos d y e de la Opción A con tus propias credenciales
+   
+   **📚 Documentación completa:** Ver `docs/FIREBASE.md` para más detalles sobre reglas, índices y deploy.
 
 4. **Configurar Cursor/VS Code**
    - El archivo `.cursorrules` está incluido y se aplicará automáticamente en Cursor
