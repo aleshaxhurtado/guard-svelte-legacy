@@ -1,43 +1,104 @@
-# Svelte + Vite
+# Guard Svelte
 
-This template should help get you started developing with Svelte in Vite.
+Aplicación Svelte con arquitectura Atomic Design, integración con Firebase y Capacitor para desarrollo móvil.
 
-## Recommended IDE Setup
+## 🚀 Setup para Nuevos Desarrolladores
 
-[VS Code](https://code.visualstudio.com/) + [Svelte](https://marketplace.visualstudio.com/items?itemName=svelte.svelte-vscode).
+### Requisitos Previos
 
-## Need an official Svelte framework?
+1. **Node.js** (versión especificada en `.nvmrc`)
+   ```bash
+   # Si usas nvm
+   nvm install
+   nvm use
+   ```
 
-Check out [SvelteKit](https://github.com/sveltejs/kit#readme), which is also powered by Vite. Deploy anywhere with its serverless-first approach and adapt to various platforms, with out of the box support for TypeScript, SCSS, and Less, and easily-added support for mdsvex, GraphQL, PostCSS, Tailwind CSS, and more.
+2. **pnpm** (gestor de paquetes)
+   ```bash
+   npm install -g pnpm
+   ```
 
-## Technical considerations
+3. **VS Code** con extensión Svelte (se instalará automáticamente al abrir el proyecto)
 
-**Why use this over SvelteKit?**
+### Pasos de Instalación
 
-- It brings its own routing solution which might not be preferable for some users.
-- It is first and foremost a framework that just happens to use Vite under the hood, not a Vite app.
+1. **Clonar el repositorio**
+   ```bash
+   git clone https://github.com/aleshaxhurtado/guard-svelte.git
+   cd guard-svelte
+   ```
 
-This template contains as little as possible to get started with Vite + Svelte, while taking into account the developer experience with regards to HMR and intellisense. It demonstrates capabilities on par with the other `create-vite` templates and is a good starting point for beginners dipping their toes into a Vite + Svelte project.
+2. **Instalar dependencias**
+   ```bash
+   pnpm install
+   ```
 
-Should you later need the extended capabilities and extensibility provided by SvelteKit, the template has been structured similarly to SvelteKit so that it is easy to migrate.
+3. **Configurar Firebase** (si es necesario)
+   - El archivo `.firebaserc` ya está incluido
+   - Configura tus credenciales de Firebase según la documentación en `docs/FIREBASE.md`
 
-**Why include `.vscode/extensions.json`?**
+4. **Configurar Cursor/VS Code**
+   - El archivo `.cursorrules` está incluido y se aplicará automáticamente en Cursor
+   - Las extensiones recomendadas se instalarán automáticamente en VS Code
 
-Other templates indirectly recommend extensions via the README, but this file allows VS Code to prompt the user to install the recommended extension upon opening the project.
+5. **Ejecutar el proyecto**
+   ```bash
+   pnpm dev
+   ```
 
-**Why enable `checkJs` in the JS template?**
+### Archivos Importantes Incluidos
 
-It is likely that most cases of changing variable types in runtime are likely to be accidental, rather than deliberate. This provides advanced typechecking out of the box. Should you like to take advantage of the dynamically-typed nature of JavaScript, it is trivial to change the configuration.
+- `.cursorrules` - Reglas de desarrollo para Cursor AI
+- `.nvmrc` - Versión de Node.js requerida
+- `.vscode/extensions.json` - Extensiones recomendadas para VS Code
+- `pnpm-workspace.yaml` - Configuración de workspace de pnpm
+- `firebase.json` - Configuración de Firebase
+- `.firebaserc` - Proyecto de Firebase
+- `firestore.rules` - Reglas de seguridad de Firestore
+- `firestore.indexes.json` - Índices de Firestore
+- `capacitor.config.js` - Configuración de Capacitor
 
-**Why is HMR not preserving my local component state?**
+### Documentación
 
-HMR state preservation comes with a number of gotchas! It has been disabled by default in both `svelte-hmr` and `@sveltejs/vite-plugin-svelte` due to its often surprising behavior. You can read the details [here](https://github.com/sveltejs/svelte-hmr/tree/master/packages/svelte-hmr#preservation-of-local-state).
+- `docs/FIREBASE.md` - Configuración y uso de Firebase
+- `docs/CAPACITOR_SETUP.md` - Setup de Capacitor para móvil
+- `docs/COMPONENTS.md` - Documentación de componentes
 
-If you have state that's important to retain within a component, consider creating an external store which would not be replaced by HMR.
+## 📦 Scripts Disponibles
 
-```js
-// store.js
-// An extremely simple external store
-import { writable } from 'svelte/store'
-export default writable(0)
-```
+- `pnpm dev` - Inicia servidor de desarrollo
+- `pnpm build` - Construye para producción
+- `pnpm preview` - Previsualiza build de producción
+- `pnpm deploy` - Build y deploy a Firebase Hosting
+- `pnpm firebase:deploy` - Deploy completo de Firebase
+- `pnpm firebase:deploy:hosting` - Deploy solo de hosting
+- `pnpm firebase:deploy:firestore` - Deploy de Firestore
+- `pnpm cap:sync` - Sincroniza con Capacitor
+- `pnpm cap:open:android` - Abre proyecto Android
+- `pnpm cap:open:ios` - Abre proyecto iOS
+
+## 🏗️ Arquitectura
+
+El proyecto sigue **Atomic Design**:
+
+- **atoms/** - Componentes básicos (Button, Input, Icon)
+- **molecules/** - Composiciones simples (Card, AppBar)
+- **organisms/** - Secciones complejas (Header, Sidebar)
+- **templates/** - Estructuras de página
+- **pages/** - Páginas con lógica y datos
+
+## 🧭 Router
+
+Router personalizado sin dependencias ubicado en `src/lib/router.js`. Ver `.cursorrules` para más detalles.
+
+## 📝 Convenciones de Commit
+
+Los commits siguen el estándar **Conventional Commits** en español:
+
+- `feat(ámbito): descripción` - Nueva funcionalidad
+- `fix(ámbito): descripción` - Corrección de bug
+- `docs(ámbito): descripción` - Documentación
+- `refactor(ámbito): descripción` - Refactorización
+- `chore(ámbito): descripción` - Tareas de mantenimiento
+
+Ejemplo: `feat(auth): agregar página de login`
