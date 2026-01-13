@@ -164,15 +164,22 @@
 - URLs are clean (no hash #) — uses HTML5 History API
 
 # 📝 GIT COMMIT & PUSH — ESTÁNDAR DE COMMITS
-- When user says "haz commit" or similar, follow these steps:
+- ⚠️ IMPORTANTE: NEVER commit or push automatically unless user explicitly says "haz commit" or "commit now"
+- When user says "haz commit" or similar, ONLY prepare the changes:
   1. Review all changes: `git status`
   2. Stage all changes: `git add .`
-  3. Create commit with Spanish message following conventional commits format:
-     - Format: `<tipo>(<ámbito>): <descripción breve>`
-     - Types: feat (nueva funcionalidad), fix (corrección), docs (documentación), style (formato), refactor (refactorización), test (pruebas), chore (tareas)
-     - Example: `git commit -m "feat(auth): agregar página de login"`
-  4. Push to remote: `git push origin main` (or current branch)
-  5. If first push: `git push -u origin main`
+  3. Show user what will be committed
+  4. WAIT for explicit confirmation from user before executing `git commit`
+  5. DO NOT execute `git commit` or `git push` automatically
+  6. Only commit when user explicitly confirms or says "commit now" or "haz commit ahora"
+  
+- When user explicitly confirms commit, use Spanish message following conventional commits format:
+  - Format: `<tipo>(<ámbito>): <descripción breve>`
+  - Types: feat (nueva funcionalidad), fix (corrección), docs (documentación), style (formato), refactor (refactorización), test (pruebas), chore (tareas)
+  - Example: `git commit -m "feat(auth): agregar página de login"`
+  
+- Push only after user explicitly requests it or confirms the commit
+- If first push: `git push -u origin main`
 
 # COMMIT MESSAGE STANDARDS (ESPAÑOL)
 - Use Spanish for all commit messages
