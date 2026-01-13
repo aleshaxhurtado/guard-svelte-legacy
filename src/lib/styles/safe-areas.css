@@ -1,0 +1,49 @@
+/* ========================================
+   Safe Areas - Para dispositivos con notch, 
+   home indicator, etc.
+   ======================================== */
+
+:root {
+  /* Safe area insets - valores por defecto para web */
+  --safe-area-top: 0px;
+  --safe-area-bottom: 0px;
+  --safe-area-left: 0px;
+  --safe-area-right: 0px;
+  
+  /* En dispositivos con notch/home indicator, usar env() */
+  --safe-area-top: env(safe-area-inset-top, 0px);
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-area-left: env(safe-area-inset-left, 0px);
+  --safe-area-right: env(safe-area-inset-right, 0px);
+  
+  /* Status bar height - se actualiza via JS en móvil */
+  --status-bar-height: var(--safe-area-top);
+  
+  /* Navigation bar / Home indicator height */
+  --nav-bar-height: var(--safe-area-bottom);
+  
+  /* Colores de las barras del sistema */
+  --status-bar-color: var(--color-bg);
+  --nav-bar-color: var(--color-bg);
+}
+
+/* Clase para aplicar padding de safe areas */
+.safe-area-all {
+  padding-top: var(--safe-area-top);
+  padding-bottom: var(--safe-area-bottom);
+  padding-left: var(--safe-area-left);
+  padding-right: var(--safe-area-right);
+}
+
+.safe-area-top {
+  padding-top: var(--safe-area-top);
+}
+
+.safe-area-bottom {
+  padding-bottom: var(--safe-area-bottom);
+}
+
+.safe-area-horizontal {
+  padding-left: var(--safe-area-left);
+  padding-right: var(--safe-area-right);
+}

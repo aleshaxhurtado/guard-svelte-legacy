@@ -1,0 +1,28 @@
+:root {
+  /* Neutral */
+  --color-neutral-900: #0C0E11;
+  --color-neutral-800: #11151A;
+  --color-neutral-700: #191D23;
+  --color-neutral-600: #21252B;
+  --color-neutral-500: #30353B;
+  --color-neutral-400: #4E555C;
+  --color-neutral-300: #88929C;
+  --color-neutral-200: #BFC7D0;
+  --color-neutral-100: #E9EEF3;
+
+  /* Brand */
+  --color-brand-primary: #00E38C;
+  --color-brand-secondary: #191919;
+
+  /* Status */
+  --color-semantic-success: #59BB7D;
+  --color-semantic-warning: #CD863F;
+  --color-semantic-error: #D74E4B;
+  --color-semantic-info: #4b96d7;
+
+  /* Backgrounds & Surfaces */
+     --color-bg: var(--color-neutral-900);           /* fondo app */
+     --color-surface-1: var(--color-neutral-800);    /* card principal sobre bg */
+     --color-surface-2: var(--color-neutral-700);    /* card dentro de card */
+     --color-surface-3: var(--color-neutral-600);    /* secciones / strips / subtle */
+}

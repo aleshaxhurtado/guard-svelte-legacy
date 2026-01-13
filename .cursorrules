@@ -1,0 +1,186 @@
+# =================================================
+# CURSOR RULES — SVELTE SIMPLE / ATOMIC DESIGN
+# =================================================
+
+# ❌ FORBIDDEN — LANGUAGE & FEATURES
+- DO NOT use Svelte runes ($state, $derived, $effect, etc.)
+- DO NOT use advanced or experimental Svelte features
+- DO NOT use implicit or magic reactivity
+- DO NOT use stores unless explicitly requested
+- DO NOT use TypeScript
+- DO NOT use SCSS, SASS, LESS, or preprocessors
+- DO NOT use CSS Grid (display: grid) — use flexbox only for Figma autolayout fidelity
+- DO NOT use rem units — use px only
+- DO NOT use onMount — execute initialization code directly in script block
+- DO NOT use @render — use slot only for component composition
+
+# ✅ REQUIRED — LANGUAGE & LOGIC
+- Use plain JavaScript only
+- Use simple variables (let)
+- Use explicit if / else blocks
+- Use clear, named functions for logic
+- Use standard Svelte syntax only
+- Use reactive statements ($:) only if strictly necessary
+
+# 🧩 COMPONENT ARCHITECTURE — ATOMIC DESIGN (MANDATORY)
+- All components MUST follow Atomic Design
+- Components MUST be created in the following folders:
+  - atoms/
+  - molecules/
+  - organisms/
+  - templates/
+  - pages/
+
+# ATOMS
+- Smallest possible UI units
+- No business logic
+- Minimal props
+- No API calls
+- Examples: Button, Input, Label, Icon
+
+# MOLECULES
+- Simple compositions of atoms
+- Very limited logic
+- No API calls
+- Examples: InputGroup, CardHeader, SearchBar
+
+# ORGANISMS
+- Complex UI sections
+- May contain simple UI logic
+- API calls allowed here only if explicitly requested
+- Examples: Header, Sidebar, FormSection
+
+# TEMPLATES
+- Page layout structure only
+- No logic
+- No API calls
+- Combine organisms into layouts
+
+# PAGES
+- Route-level components
+- Handle data fetching
+- Handle main logic
+- Compose templates
+
+# 🎨 STYLING — CSS ONLY (EFFECTS ALLOWED)
+- Use plain CSS only
+- CSS animations, transitions, effects ARE ALLOWED
+- Hover, focus, active, keyframes, gradients ARE ALLOWED
+- Use modern CSS features (variables, calc)
+- Styles should remain readable and explicit
+- Avoid overly clever CSS hacks
+- ALWAYS use px units — DO NOT use rem, em, or other relative units
+- This ensures pixel-perfect fidelity with Figma designs
+
+# 📐 LAYOUT — FLEXBOX ONLY (FIGMA AUTOLAYOUT FIDELITY)
+- ALWAYS use flexbox (display: flex) for all layouts
+- DO NOT use CSS Grid (display: grid)
+- This ensures fidelity with Figma's autolayout behavior
+- Use flex-direction, flex-wrap, justify-content, align-items, gap
+- Use flex-grow, flex-shrink, flex-basis for sizing
+- Prefer flexbox properties over absolute positioning when possible
+
+# 🧠 TEMPLATE LOGIC
+- Use {#if}, {:else}, {#each} explicitly
+- Do not place complex logic inside markup
+- Avoid nested ternaries in templates
+- Prefer clarity over brevity
+- ALWAYS use slot for component composition — DO NOT use @render
+- Use named slots when needed: <slot name="header" />
+
+# 📁 FILE STRUCTURE
+- One component per file
+- File name MUST match component name
+- No shared logic outside components unless requested
+- All markdown files (.md) MUST be created in `docs/` directory
+
+# 🎯 CODE STYLE GOALS
+- Code must be boring, explicit, and predictable
+- Code must be readable by junior developers
+- Avoid abstraction unless strictly necessary
+- If unsure, choose the simplest possible solution
+
+# 📦 PACKAGE MANAGER
+- ALWAYS use pnpm — DO NOT use npm or yarn
+- Use `pnpm install` for installing dependencies
+- Use `pnpm add <package>` for adding packages
+- Use `pnpm add -g <package>` for global packages
+- Use `pnpm run <script>` for running scripts
+
+# DEFAULT BEHAVIOR
+- Always favor simplicity over cleverness
+- Always respect Atomic Design boundaries
+- Always use CSS effects when visual behavior is required
+
+# 🧭 ROUTING — MINIMALIST ROUTER
+- Use the custom minimal router located in `src/lib/router.js`
+- DO NOT use external routing libraries (svelte-spa-router, page.js, etc.)
+- The router uses native History API only (no dependencies)
+
+# ROUTER FUNCTIONS
+- `goto(route)` — Navigate to a route programmatically
+  Example: `goto('/login')` or `goto('/dashboard')`
+- `goBack()` — Navigate back in browser history
+  Example: `goBack()`
+
+# CONFIGURING ROUTES
+- Routes MUST be defined in `src/App.svelte` in the `routes` object
+- Route keys are paths (e.g., '/', '/login', '/dashboard')
+- Route values are Svelte component imports
+- Example:
+  ```javascript
+  const routes = {
+    '/': Login,
+    '/login': Login,
+    '/dashboard': Dashboard,
+  };
+  ```
+
+# NAVIGATION IN COMPONENTS
+- Import router functions: `import { goto, goBack } from '../lib/router.js'`
+- Use `goto()` for programmatic navigation in buttons/events
+- Use `goBack()` for back button functionality
+- For links, use `data-router-link` attribute: `<a href="/login" data-router-link>Login</a>`
+- DO NOT use regular `<a>` tags without `data-router-link` for internal navigation
+
+# ROUTER EXAMPLES
+```svelte
+<!-- Button navigation -->
+<script>
+  import { goto, goBack } from '../lib/router.js';
+</script>
+<button on:click={() => goto('/dashboard')}>Go to Dashboard</button>
+<button on:click={goBack}>← Back</button>
+
+<!-- Link navigation -->
+<a href="/login" data-router-link>Login</a>
+<a href="/dashboard" data-router-link>Dashboard</a>
+```
+
+# ROUTER RULES
+- All routes MUST be registered in App.svelte before use
+- Use absolute paths starting with '/' (e.g., '/login', not 'login')
+- The router handles browser back/forward buttons automatically
+- URLs are clean (no hash #) — uses HTML5 History API
+
+# 📝 GIT COMMIT & PUSH — ESTÁNDAR DE COMMITS
+- When user says "haz commit" or similar, follow these steps:
+  1. Review all changes: `git status`
+  2. Stage all changes: `git add .`
+  3. Create commit with Spanish message following conventional commits format:
+     - Format: `<tipo>(<ámbito>): <descripción breve>`
+     - Types: feat (nueva funcionalidad), fix (corrección), docs (documentación), style (formato), refactor (refactorización), test (pruebas), chore (tareas)
+     - Example: `git commit -m "feat(auth): agregar página de login"`
+  4. Push to remote: `git push origin main` (or current branch)
+  5. If first push: `git push -u origin main`
+
+# COMMIT MESSAGE STANDARDS (ESPAÑOL)
+- Use Spanish for all commit messages
+- Use imperative mood: "agregar" not "agregué" or "agregando"
+- Keep first line under 72 characters
+- Add detailed description if needed (separate line after blank line)
+- Examples:
+  - `feat(ui): agregar componente Button`
+  - `fix(router): corregir navegación en mobile`
+  - `docs(readme): actualizar instrucciones de instalación`
+  - `refactor(auth): simplificar lógica de login`

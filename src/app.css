@@ -1,0 +1,270 @@
+@import './lib/styles/colors.css';
+@import './lib/styles/safe-areas.css';
+@import './lib/styles/fonts.css';
+
+/* ========================================
+   CSS Reset - Elimina estilos predeterminados del navegador
+   ======================================== */
+
+/* Box sizing reset */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* Eliminar márgenes y padding por defecto */
+html,
+body,
+div,
+span,
+applet,
+object,
+iframe,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+blockquote,
+pre,
+a,
+abbr,
+acronym,
+address,
+big,
+cite,
+code,
+del,
+dfn,
+em,
+img,
+ins,
+kbd,
+q,
+s,
+samp,
+small,
+strike,
+strong,
+sub,
+sup,
+tt,
+var,
+b,
+u,
+i,
+center,
+dl,
+dt,
+dd,
+ol,
+ul,
+li,
+fieldset,
+form,
+label,
+legend,
+table,
+caption,
+tbody,
+tfoot,
+thead,
+tr,
+th,
+td,
+article,
+aside,
+canvas,
+details,
+embed,
+figure,
+figcaption,
+footer,
+header,
+hgroup,
+menu,
+nav,
+output,
+ruby,
+section,
+summary,
+time,
+mark,
+audio,
+video {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 100%;
+  font: inherit;
+  vertical-align: baseline;
+}
+
+/* HTML5 display-role reset para elementos más antiguos */
+article,
+aside,
+details,
+figcaption,
+figure,
+footer,
+header,
+hgroup,
+menu,
+nav,
+section {
+  display: block;
+}
+
+/* Eliminar estilos de lista */
+ol,
+ul {
+  list-style: none;
+}
+
+/* Eliminar estilos de citas */
+blockquote,
+q {
+  quotes: none;
+}
+
+blockquote::before,
+blockquote::after,
+q::before,
+q::after {
+  content: '';
+  content: none;
+}
+
+/* Eliminar bordes de tabla */
+table {
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+/* Reset de elementos de formulario */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+}
+
+/* Reset de botones */
+button {
+  cursor: pointer;
+  background: transparent;
+}
+
+/* Reset de enlaces */
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* Reset de imágenes */
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+/* Evitar problemas con imágenes en contenedores flex/grid */
+img {
+  height: auto;
+}
+
+/* Reset de elementos interactivos */
+button,
+input,
+select,
+textarea,
+a {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Eliminar estilos de focus por defecto (puedes agregar los tuyos después) */
+*:focus {
+  outline: none;
+}
+
+/* Eliminar outline azul en elementos activos y con foco */
+*:focus,
+*:focus-visible,
+*:active {
+  outline: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+/* Eliminar outline específicamente en botones */
+button:focus,
+button:focus-visible,
+button:active {
+  outline: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Reset de scrollbar (opcional, puedes personalizar después) */
+::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+/* Reset básico de tipografía */
+html {
+  -webkit-text-size-adjust: 100%;
+  -moz-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-family: 'Roboto', sans-serif;
+}
+
+#app {
+  height: 100%;
+  width: 100%;
+  background-color: var(--color-bg);
+}
+
+/* Reset de elementos ocultos */
+[hidden] {
+  display: none !important;
+}
+
+/* Reset de elementos deshabilitados */
+[disabled] {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
