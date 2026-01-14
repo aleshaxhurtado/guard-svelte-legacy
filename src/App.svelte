@@ -3,22 +3,44 @@
   import Scaffold from '@layout/Scaffold.svelte';
   import Login from '@pages/Login.svelte';
   import Home from '@pages/Home.svelte';
-  import { setRoutes, initRouter, getCurrentComponent } from './lib/router.js';
+  import Splash from '@pages/Splash.svelte';
+  import { setRoutes, initRouter, getCurrentComponent, getNavigationDirection } from './lib/router.js';
   import { initApp } from './lib/capacitor.js';
+  import { pushIn, pushOut, popIn, popOut } from '@transitions';
 
   // Definir tus rutas aquí
   const routes = {
-    '/': Home,
+    '/': Splash,
+    '/splash': Splash,
     '/login': Login,
     '/home': Home,
   };
 
   let currentComponent = null;
+  let currentPath = '/';
   let isReady = false;
+  let direction = 'forward';
+
+  // Transiciones dinámicas según dirección
+  function transitionIn(node, params) {
+    if (direction === 'back') {
+      return popIn(node, params);
+    }
+    return pushIn(node, params);
+  }
+
+  function transitionOut(node, params) {
+    if (direction === 'back') {
+      return popOut(node, params);
+    }
+    return pushOut(node, params);
+  }
 
   // Función para manejar cambios de ruta
   function handleRouteChange(event) {
+    direction = event.detail.direction || 'forward';
     currentComponent = event.detail.component;
+    currentPath = event.detail.path || window.location.pathname;
   }
 
   // Inicializar aplicación
@@ -38,6 +60,7 @@
     
     // Obtener componente inicial
     currentComponent = getCurrentComponent();
+    currentPath = window.location.pathname;
     isReady = true;
   })();
 
@@ -46,7 +69,11 @@
 </script>
 
 {#if isReady && currentComponent}
-  <svelte:component this={currentComponent} />
+  {#key currentPath}
+    <div class="page-container" in:transitionIn out:transitionOut>
+      <svelte:component this={currentComponent} />
+    </div>
+  {/key}
 {:else}
   <Scaffold>
     <Center>
@@ -56,6 +83,14 @@
 {/if}
 
 <style>
+  .page-container {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
   .loading {
     color: var(--color-neutral-400);
     font-size: 14px;

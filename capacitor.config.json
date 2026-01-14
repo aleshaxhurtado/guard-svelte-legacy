@@ -1,0 +1,30 @@
+{
+  "appId": "app.condaty.guard",
+  "appName": "Condaty Guardia",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#0C0E11"
+    },
+    "Keyboard": {
+      "resize": "body",
+      "resizeOnFullScreen": true
+    },
+    "SplashScreen": {
+      "launchShowDuration": 0,
+      "launchAutoHide": true
+    }
+  },
+  "android": {
+    "backgroundColor": "#0C0E11",
+    "allowMixedContent": true
+  },
+  "ios": {
+    "backgroundColor": "#0C0E11",
+    "contentInset": "automatic"
+  }
+}

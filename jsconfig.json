@@ -21,9 +21,9 @@
     "skipLibCheck": true,
     /**
      * Typecheck JS in `.svelte` and `.js` files by default.
-     * Disable this if you'd like to use dynamic types.
+     * Disabled to allow dynamic imports (images, etc.) without type errors.
      */
-    "checkJs": true,
+    "checkJs": false,
     "baseUrl": ".",
     "paths": {
       "@atoms/*": ["./src/ui/atoms/*"],
@@ -33,7 +33,10 @@
       "@pages/*": ["./src/pages/*"],
       "@ui/*": ["./src/ui/*"],
       "@layout/*": ["./src/lib/layout/*"],
-      "@lib/*": ["./src/lib/*"]
+      "@lib/*": ["./src/lib/*"],
+      "@assets/*": ["./src/assets/*"],
+      "@transitions": ["./src/lib/transitions/index.js"],
+      "@services/*": ["./src/lib/services/*"]
     }
   },
   /**

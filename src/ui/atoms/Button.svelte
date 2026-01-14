@@ -33,7 +33,7 @@
     gap: 8px;
     border-radius: 999px;
     font-weight: 500;
-    transition: all 0.2s ease;
+    transition: all 0.1s ease;
     cursor: pointer;
     user-select: none;
     -webkit-user-select: none;

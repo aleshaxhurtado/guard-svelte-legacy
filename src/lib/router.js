@@ -4,11 +4,13 @@
 let currentRoute = '/';
 let routes = {};
 let currentComponent = null;
+let navigationDirection = 'forward'; // 'forward' | 'back'
 
 // Función para navegar a una ruta
 export function goto(route) {
   if (route === currentRoute) return;
   
+  navigationDirection = 'forward';
   currentRoute = route;
   window.history.pushState({ route }, '', route);
   
@@ -17,12 +19,15 @@ export function goto(route) {
   if (component) {
     currentComponent = component;
     // Disparar evento para que App.svelte se actualice
-    window.dispatchEvent(new CustomEvent('routechange', { detail: { route, component } }));
+    window.dispatchEvent(new CustomEvent('routechange', { 
+      detail: { route, component, path: route, direction: 'forward' } 
+    }));
   }
 }
 
 // Función para volver atrás
 export function goBack() {
+  navigationDirection = 'back';
   window.history.back();
 }
 
@@ -49,7 +54,11 @@ export function initRouter() {
     const component = routes[route];
     if (component) {
       currentComponent = component;
-      window.dispatchEvent(new CustomEvent('routechange', { detail: { route, component } }));
+      window.dispatchEvent(new CustomEvent('routechange', { 
+        detail: { route, component, path: route, direction: navigationDirection } 
+      }));
+      // Reset direction after dispatch
+      navigationDirection = 'back'; // Default for browser back/forward buttons
     }
   });
   
@@ -72,4 +81,9 @@ export function getCurrentRoute() {
 // Obtener el componente actual
 export function getCurrentComponent() {
   return currentComponent;
+}
+
+// Obtener dirección de navegación
+export function getNavigationDirection() {
+  return navigationDirection;
 }

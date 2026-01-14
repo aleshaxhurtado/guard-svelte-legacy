@@ -1,5 +1,5 @@
 {
-  "name": "testly-admin",
+  "name": "condaty-guardia",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -15,6 +15,8 @@
     "cap:open:ios": "cap open ios",
     "cap:build:android": "pnpm run build && cap sync android",
     "cap:build:ios": "pnpm run build && cap sync ios",
+    "apk": "pnpm run build && cap sync android && cd android && ./gradlew assembleDebug && cp app/build/outputs/apk/debug/app-debug.apk ~/Desktop/condaty-guardia.apk && echo '✅ APK copiado a ~/Desktop/condaty-guardia.apk'",
+    "apk:release": "pnpm run build && cap sync android && cd android && ./gradlew assembleRelease && cp app/build/outputs/apk/release/app-release-unsigned.apk ~/Desktop/condaty-guardia-release.apk && echo '✅ APK Release copiado a ~/Desktop/condaty-guardia-release.apk'",
     "firebase:deploy": "firebase deploy",
     "firebase:deploy:hosting": "firebase deploy --only hosting",
     "firebase:deploy:firestore": "firebase deploy --only firestore",
@@ -28,10 +30,13 @@
     "vite": "^7.3.1"
   },
   "dependencies": {
-    "@capacitor/cli": "^7.1.0",
-    "@capacitor/core": "^7.1.0",
-    "@capacitor/keyboard": "^7.0.1",
-    "@capacitor/status-bar": "^7.0.1",
+    "@capacitor/android": "^8.0.1",
+    "@capacitor/cli": "^8.0.1",
+    "@capacitor/core": "^8.0.1",
+    "@capacitor/ios": "^8.0.1",
+    "@capacitor/keyboard": "^8.0.0",
+    "@capacitor/splash-screen": "^8.0.0",
+    "@capacitor/status-bar": "^8.0.0",
     "firebase": "^12.7.0"
   }
 }

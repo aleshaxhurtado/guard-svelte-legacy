@@ -88,6 +88,49 @@ export async function setupKeyboard() {
   }
 }
 
+// Configurar Splash Screen
+export async function setupSplashScreen(options = {}) {
+  if (!isNative()) return;
+  
+  try {
+    const { SplashScreen } = await import('@capacitor/splash-screen');
+    
+    // El splash screen se muestra automáticamente al iniciar la app
+    // Si launchAutoHide está en false, puedes controlarlo manualmente
+    // Por defecto, se oculta automáticamente después de launchShowDuration
+    
+  } catch (error) {
+    console.warn('SplashScreen plugin not available:', error);
+  }
+}
+
+// Ocultar splash screen manualmente
+export async function hideSplashScreen() {
+  if (!isNative()) return;
+  
+  try {
+    const { SplashScreen } = await import('@capacitor/splash-screen');
+    await SplashScreen.hide();
+  } catch (error) {
+    console.warn('SplashScreen hide failed:', error);
+  }
+}
+
+// Mostrar splash screen manualmente
+export async function showSplashScreen() {
+  if (!isNative()) return;
+  
+  try {
+    const { SplashScreen } = await import('@capacitor/splash-screen');
+    await SplashScreen.show({
+      showDuration: 2000,
+      autoHide: true
+    });
+  } catch (error) {
+    console.warn('SplashScreen show failed:', error);
+  }
+}
+
 // Inicialización completa de la app
 export async function initApp(options = {}) {
   // Configurar CSS variable para plataforma
@@ -97,6 +140,7 @@ export async function initApp(options = {}) {
   if (isNative()) {
     await setupStatusBar(options.statusBar || {});
     await setupKeyboard();
+    await setupSplashScreen(options.splashScreen || {});
     
     // Agregar clase para estilos específicos de móvil
     document.body.classList.add('native-app');

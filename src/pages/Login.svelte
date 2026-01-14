@@ -1,6 +1,4 @@
 <script>
-  // Login - Página de login de ejemplo
-  
   import Scaffold from '@layout/Scaffold.svelte';
   import Column from '@layout/Column.svelte';
   import Row from '@layout/Row.svelte';
@@ -17,6 +15,34 @@
   import Icon from '@atoms/Icon.svelte';
   
   import { goto, goBack } from '../lib/router.js';
+  import { login } from '@services/auth.js';
+
+  // Estado del formulario
+  let email = '';
+  let password = '';
+  let error = '';
+  let loading = false;
+
+  // Función para manejar el login
+  async function handleLogin() {
+    if (!email || !password) {
+      error = 'Por favor completa todos los campos';
+      return;
+    }
+
+    loading = true;
+    error = '';
+
+    const result = await login(email, password);
+
+    if (result.success) {
+      goto('/home');
+    } else {
+      error = result.error;
+    }
+
+    loading = false;
+  }
 </script>
 
 <Scaffold useSafeArea={false}>
@@ -54,22 +80,43 @@
             
             <SizedBox height="8px" />
             
-            <!-- Campos de formulario simulados -->
+            <!-- Campos de formulario -->
             <div class="input-field">
-              <input type="email" placeholder="Email" />
+              <input 
+                type="email" 
+                placeholder="Email" 
+                bind:value={email}
+                disabled={loading}
+              />
             </div>
             
             <div class="input-field">
-              <input type="password" placeholder="Contraseña" />
+              <input 
+                type="password" 
+                placeholder="Contraseña" 
+                bind:value={password}
+                disabled={loading}
+              />
             </div>
+
+            {#if error}
+              <Text size="14px" color="var(--color-error)" align="center">
+                {error}
+              </Text>
+            {/if}
             
             <SizedBox height="8px" />
             
-            <Button variant="primary" fullWidth={true} onClick={() => goto('/home')}>
-              Ingresar
+            <Button 
+              variant="primary" 
+              fullWidth={true} 
+              onClick={handleLogin}
+              disabled={loading}
+            >
+              {loading ? 'Ingresando...' : 'Ingresar'}
             </Button>
             
-            <Button variant="ghost" onClick={() => goto('/home')}>
+            <Button variant="ghost" onClick={() => goto('/forgot-password')}>
               <Text size="14px" color="var(--color-neutral-400)">
                 ¿Olvidaste tu contraseña?
               </Text>

@@ -5,18 +5,18 @@
   import Text from '@atoms/Text.svelte';
   import SizedBox from '@layout/SizedBox.svelte';
   import Button from '@atoms/Button.svelte';
-  import logoSvg from '../assets/isologo-vector.svg';
-  import imageWelcome from '../assets/welcome-guard-logo.png';
+  import logoSvg from '@assets/isologo-vector.svg';
+  import imageWelcome from '@assets/welcome-guard-logo.png';
+  import { goto } from '../lib/router.js';
 </script>
 
 <Scaffold>
   <Center>
-    <Column align="center" justify="center" gap="16px" padding="16px">
+    <Column align="center" justify="center" gap="16px" padding="24px">
       <Text size="24px" weight="600" color="var(--color-neutral-100)">Hola mundo beta</Text>
-      <img src={logoSvg} alt="Logo" width="100px" height="100px" />
-      <img src={imageWelcome} alt="Logo" width="60%" />
+      <img src={imageWelcome} alt="Logo" width="70%" />
       <Text size="16px" weight="400" color="var(--color-neutral-100)">Bienvenido a la app de Condaty Guardia</Text>
-      <Button variant="primary" size="large" fullWidth={true}>
+      <Button variant="primary" size="large" fullWidth={true} onClick={() => goto('/login')}>
         Iniciar sesión
       </Button>
     </Column>

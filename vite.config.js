@@ -18,6 +18,9 @@ export default defineConfig({
       '@ui': path.resolve(__dirname, './src/ui'),
       '@layout': path.resolve(__dirname, './src/lib/layout'),
       '@lib': path.resolve(__dirname, './src/lib'),
+      '@assets': path.resolve(__dirname, './src/assets'),
+      '@transitions': path.resolve(__dirname, './src/lib/transitions/index.js'),
+      '@services': path.resolve(__dirname, './src/lib/services'),
     },
   },
   // Configuración para Capacitor

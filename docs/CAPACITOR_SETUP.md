@@ -67,6 +67,7 @@ pnpm run cap:open:ios
 
 - **@capacitor/status-bar**: Control de la barra de estado
 - **@capacitor/keyboard**: Manejo del teclado virtual
+- **@capacitor/splash-screen**: Control de la pantalla de inicio (splash screen)
 
 ## Safe Areas
 
@@ -90,6 +91,46 @@ import { setStatusBarColor } from '@lib/capacitor.js';
 // Cambiar color
 await setStatusBarColor('#000000', 'DARK');
 ```
+
+## Splash Screen
+
+El splash screen se muestra automáticamente al iniciar la app nativa. La configuración está en `capacitor.config.js`:
+
+```javascript
+SplashScreen: {
+  launchShowDuration: 2000,        // Duración en ms
+  launchAutoHide: true,            // Ocultar automáticamente
+  backgroundColor: '#0C0E11',      // Color de fondo
+  showSpinner: false,              // Mostrar spinner
+  androidSplashResourceName: 'splash',  // Nombre del recurso en Android
+  splashFullScreen: true           // Pantalla completa
+}
+```
+
+### Control Manual del Splash Screen
+
+Puedes controlar el splash screen manualmente si necesitas ocultarlo después de cargar datos:
+
+```javascript
+import { hideSplashScreen, showSplashScreen } from '@lib/capacitor.js';
+
+// Ocultar splash screen
+await hideSplashScreen();
+
+// Mostrar splash screen
+await showSplashScreen();
+```
+
+### Agregar Imágenes de Splash Screen
+
+**Android:**
+- Agrega las imágenes en `android/app/src/main/res/drawable/` o en las carpetas `drawable-*` según la densidad (mdpi, hdpi, xhdpi, xxhdpi, xxxhdpi)
+- El nombre del recurso debe coincidir con `androidSplashResourceName` (por defecto: `splash`)
+
+**iOS:**
+- Abre el proyecto en Xcode
+- Ve a `Assets.xcassets` > `LaunchImage`
+- Agrega las imágenes para los diferentes tamaños de pantalla
 
 ## Notas Importantes
 
