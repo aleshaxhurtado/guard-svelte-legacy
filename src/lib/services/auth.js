@@ -12,6 +12,7 @@ import {
   GoogleAuthProvider,
   signInWithPopup
 } from 'firebase/auth';
+import { setSession, clearSession } from './session.js';
 
 // ----------------------------------------
 // Login con email y password
@@ -19,7 +20,18 @@ import {
 export async function login(email, password) {
   try {
     const userCredential = await signInWithEmailAndPassword(auth, email, password);
-    return { success: true, user: userCredential.user };
+    const user = userCredential.user;
+    
+    // Guardar sesión
+    setSession({
+      userId: user.uid,
+      email: user.email,
+      displayName: user.displayName,
+      photoURL: user.photoURL,
+      emailVerified: user.emailVerified
+    });
+    
+    return { success: true, user };
   } catch (error) {
     return { success: false, error: getErrorMessage(error.code) };
   }
@@ -31,7 +43,18 @@ export async function login(email, password) {
 export async function register(email, password) {
   try {
     const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-    return { success: true, user: userCredential.user };
+    const user = userCredential.user;
+    
+    // Guardar sesión
+    setSession({
+      userId: user.uid,
+      email: user.email,
+      displayName: user.displayName,
+      photoURL: user.photoURL,
+      emailVerified: user.emailVerified
+    });
+    
+    return { success: true, user };
   } catch (error) {
     return { success: false, error: getErrorMessage(error.code) };
   }
@@ -43,6 +66,7 @@ export async function register(email, password) {
 export async function logout() {
   try {
     await signOut(auth);
+    clearSession();
     return { success: true };
   } catch (error) {
     return { success: false, error: error.message };
@@ -68,7 +92,18 @@ export async function loginWithGoogle() {
   try {
     const provider = new GoogleAuthProvider();
     const result = await signInWithPopup(auth, provider);
-    return { success: true, user: result.user };
+    const user = result.user;
+    
+    // Guardar sesión
+    setSession({
+      userId: user.uid,
+      email: user.email,
+      displayName: user.displayName,
+      photoURL: user.photoURL,
+      emailVerified: user.emailVerified
+    });
+    
+    return { success: true, user };
   } catch (error) {
     return { success: false, error: getErrorMessage(error.code) };
   }

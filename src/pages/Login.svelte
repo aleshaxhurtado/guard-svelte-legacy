@@ -4,15 +4,15 @@
   import Row from '@layout/Row.svelte';
   import Center from '@layout/Center.svelte';
   import Expanded from '@layout/Expanded.svelte';
-  import Padding from '@layout/Padding.svelte';
   import SizedBox from '@layout/SizedBox.svelte';
   
   import AppBar from '@molecules/AppBar.svelte';
   import Card from '@molecules/Card.svelte';
   
-  import Text from '@atoms/Text.svelte';
-  import Button from '@atoms/Button.svelte';
-  import Icon from '@atoms/Icon.svelte';
+import Text from '@atoms/Text.svelte';
+import Button from '@atoms/Button.svelte';
+import Icon from '@atoms/Icon.svelte';
+import Input from '@atoms/Input.svelte';
   
   import { goto, goBack } from '../lib/router.js';
   import { login } from '@services/auth.js';
@@ -60,10 +60,9 @@
   
   <!-- Contenido -->
   <Expanded>
-    <Center>
-      <Padding horizontal="24px">
-        <Card elevation={2} padding="32px">
-          <Column gap="24px" align="center">
+    <Center paddingHorizontal="24px">
+      <Card elevation={2} padding="32px">
+        <Column gap="24px" align="center">
             
             <div class="logo">
               <Icon name="user" size="48px" color="var(--color-brand-primary)" />
@@ -81,23 +80,21 @@
             <SizedBox height="8px" />
             
             <!-- Campos de formulario -->
-            <div class="input-field">
-              <input 
-                type="email" 
-                placeholder="Email" 
-                bind:value={email}
-                disabled={loading}
-              />
-            </div>
+            <Input 
+              type="email" 
+              placeholder="Email" 
+              bind:value={email}
+              disabled={loading}
+              error={!!error}
+            />
             
-            <div class="input-field">
-              <input 
-                type="password" 
-                placeholder="Contraseña" 
-                bind:value={password}
-                disabled={loading}
-              />
-            </div>
+            <Input 
+              type="password" 
+              placeholder="Contraseña" 
+              bind:value={password}
+              disabled={loading}
+              error={!!error}
+            />
 
             {#if error}
               <Text size="14px" color="var(--color-error)" align="center">
@@ -123,8 +120,7 @@
             </Button>
             
           </Column>
-        </Card>
-      </Padding>
+      </Card>
     </Center>
   </Expanded>
 </Scaffold>
@@ -157,28 +153,5 @@
     height: 80px;
     border-radius: 50%;
     background-color: var(--color-surface-2);
-  }
-  
-  .input-field {
-    width: 100%;
-  }
-  
-  .input-field input {
-    width: 100%;
-    padding: 14px 16px;
-    font-size: 16px;
-    color: var(--color-neutral-100);
-    background-color: var(--color-surface-2);
-    border: 1px solid var(--color-surface-3);
-    border-radius: 8px;
-    transition: border-color 0.2s ease;
-  }
-  
-  .input-field input::placeholder {
-    color: var(--color-neutral-400);
-  }
-  
-  .input-field input:focus {
-    border-color: var(--color-brand-primary);
   }
 </style>
