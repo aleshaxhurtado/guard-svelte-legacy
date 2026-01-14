@@ -218,7 +218,7 @@ function easeInCubic(t) {
   return t * t * t;
 }
 
-export function pushIn(node, { duration = 350, delay = 0 } = {}) {
+export function pushIn(node, { duration = 150, delay = 0 } = {}) {
   return {
     duration,
     delay,
@@ -226,13 +226,13 @@ export function pushIn(node, { duration = 350, delay = 0 } = {}) {
       const eased = easeOutCubic(t);
       return `
         transform: translateX(${(1 - eased) * 100}%);
-        opacity: 1
+        opacity: ${eased}
       `;
     }
   };
 }
 
-export function pushOut(node, { duration = 350, delay = 0 } = {}) {
+export function pushOut(node, { duration = 150, delay = 0 } = {}) {
   return {
     duration,
     delay,
@@ -240,7 +240,7 @@ export function pushOut(node, { duration = 350, delay = 0 } = {}) {
       const eased = easeOutCubic(t);
       return `
         transform: translateX(${(1 - eased) * -30}%);
-        opacity: ${0.5 + eased * 0.5}
+        opacity: ${eased}
       `;
     }
   };
@@ -250,7 +250,7 @@ export function pushOut(node, { duration = 350, delay = 0 } = {}) {
 // POP - Transición para goBack (espejo exacto de push)
 // Uso: in:popIn out:popOut
 // ----------------------------------------
-export function popIn(node, { duration = 350, delay = 0 } = {}) {
+export function popIn(node, { duration = 200, delay = 0 } = {}) {
   return {
     duration,
     delay,
@@ -259,13 +259,13 @@ export function popIn(node, { duration = 350, delay = 0 } = {}) {
       // Espejo de pushOut: entra desde la izquierda
       return `
         transform: translateX(${(1 - eased) * -100}%);
-        opacity: 1
+        opacity: ${eased}
       `;
     }
   };
 }
 
-export function popOut(node, { duration = 350, delay = 0 } = {}) {
+export function popOut(node, { duration = 200, delay = 0 } = {}) {
   return {
     duration,
     delay,
@@ -274,7 +274,7 @@ export function popOut(node, { duration = 350, delay = 0 } = {}) {
       // Espejo de pushIn: sale hacia la derecha
       return `
         transform: translateX(${(1 - eased) * 30}%);
-        opacity: ${0.5 + eased * 0.5}
+        opacity: ${eased}
       `;
     }
   };
