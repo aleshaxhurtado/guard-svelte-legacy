@@ -16,7 +16,7 @@ export default defineConfig({
       '@templates': path.resolve(__dirname, './src/ui/templates'),
       '@pages': path.resolve(__dirname, './src/pages'),
       '@ui': path.resolve(__dirname, './src/ui'),
-      '@layout': path.resolve(__dirname, './src/lib/layout'),
+      '@layouts': path.resolve(__dirname, './src/lib/layout'),
       '@lib': path.resolve(__dirname, './src/lib'),
       '@assets': path.resolve(__dirname, './src/assets'),
       '@transitions': path.resolve(__dirname, './src/lib/transitions/index.js'),

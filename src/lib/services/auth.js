@@ -13,6 +13,7 @@ import {
   signInWithPopup
 } from 'firebase/auth';
 import { setSession, clearSession } from './session.js';
+import { loadGuardData } from './firestore.js';
 
 // ----------------------------------------
 // Login con email y password
@@ -22,16 +23,29 @@ export async function login(email, password) {
     const userCredential = await signInWithEmailAndPassword(auth, email, password);
     const user = userCredential.user;
     
-    // Guardar sesión
+    // Cargar datos del guardia desde Firestore
+    const guardData = await loadGuardData(user.uid);
+    
+    if (!guardData.success) {
+      // Si no tiene perfil en Firestore, cerrar sesión
+      await signOut(auth);
+      return { success: false, error: guardData.error };
+    }
+    
+    // Guardar sesión con datos de Firestore
     setSession({
-      userId: user.uid,
-      email: user.email,
-      displayName: user.displayName,
-      photoURL: user.photoURL,
-      emailVerified: user.emailVerified
+      authUid: user.uid,
+      person: guardData.person,
+      assignments: guardData.assignments,
+      condos: guardData.condos
     });
     
-    return { success: true, user };
+    return { 
+      success: true, 
+      user,
+      person: guardData.person,
+      assignments: guardData.assignments
+    };
   } catch (error) {
     return { success: false, error: getErrorMessage(error.code) };
   }
@@ -39,21 +53,16 @@ export async function login(email, password) {
 
 // ----------------------------------------
 // Registro con email y password
+// NOTA: El registro de guardias se hace desde otra app.
+// Esta función existe solo para casos especiales.
 // ----------------------------------------
 export async function register(email, password) {
   try {
     const userCredential = await createUserWithEmailAndPassword(auth, email, password);
     const user = userCredential.user;
     
-    // Guardar sesión
-    setSession({
-      userId: user.uid,
-      email: user.email,
-      displayName: user.displayName,
-      photoURL: user.photoURL,
-      emailVerified: user.emailVerified
-    });
-    
+    // Solo retorna el usuario, NO inicia sesión automáticamente
+    // El perfil debe crearse desde la app de administración
     return { success: true, user };
   } catch (error) {
     return { success: false, error: getErrorMessage(error.code) };
@@ -94,16 +103,29 @@ export async function loginWithGoogle() {
     const result = await signInWithPopup(auth, provider);
     const user = result.user;
     
-    // Guardar sesión
+    // Cargar datos del guardia desde Firestore
+    const guardData = await loadGuardData(user.uid);
+    
+    if (!guardData.success) {
+      // Si no tiene perfil en Firestore, cerrar sesión
+      await signOut(auth);
+      return { success: false, error: guardData.error };
+    }
+    
+    // Guardar sesión con datos de Firestore
     setSession({
-      userId: user.uid,
-      email: user.email,
-      displayName: user.displayName,
-      photoURL: user.photoURL,
-      emailVerified: user.emailVerified
+      authUid: user.uid,
+      person: guardData.person,
+      assignments: guardData.assignments,
+      condos: guardData.condos
     });
     
-    return { success: true, user };
+    return { 
+      success: true, 
+      user,
+      person: guardData.person,
+      assignments: guardData.assignments
+    };
   } catch (error) {
     return { success: false, error: getErrorMessage(error.code) };
   }
@@ -128,6 +150,52 @@ export function onAuthChange(callback) {
 // ----------------------------------------
 export function isAuthenticated() {
   return auth.currentUser !== null;
+}
+
+// ----------------------------------------
+// Verificar auth al iniciar (espera a Firebase)
+// ----------------------------------------
+export function checkAuth() {
+  return new Promise(async (resolve) => {
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      unsubscribe();
+      
+      if (user) {
+        // Usuario autenticado, cargar datos de Firestore
+        const guardData = await loadGuardData(user.uid);
+        
+        if (!guardData.success) {
+          // Tiene auth pero no perfil en Firestore
+          clearSession();
+          resolve({ 
+            authenticated: false, 
+            user: null,
+            error: guardData.error 
+          });
+          return;
+        }
+        
+        // Guardar sesión con datos de Firestore
+        setSession({
+          authUid: user.uid,
+          person: guardData.person,
+          assignments: guardData.assignments,
+          condos: guardData.condos
+        });
+        
+        resolve({ 
+          authenticated: true, 
+          user,
+          person: guardData.person,
+          assignments: guardData.assignments
+        });
+      } else {
+        // No autenticado
+        clearSession();
+        resolve({ authenticated: false, user: null });
+      }
+    });
+  });
 }
 
 // ----------------------------------------

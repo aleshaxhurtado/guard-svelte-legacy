@@ -1,7 +1,13 @@
 <script>
-  import { goto } from '../lib/router.js';
+  // Transitions
   import { scaleIn } from '@transitions';
+  
+  // Assets
   import splashLogo from '@assets/splash-logo.png';
+  
+  // Services
+  import { goto } from '@lib/router.js';
+  import { checkAuth } from '@services';
 
   let showLogo = false;
 
@@ -10,10 +16,23 @@
     showLogo = true;
   }, 100);
 
-  // Navegar a home después de 3 segundos
-  setTimeout(() => {
-    goto('/home');
-  }, 3000);
+  // Verificar autenticación y redirigir
+  async function init() {
+    // Esperar mínimo 2 segundos para mostrar splash
+    const [authResult] = await Promise.all([
+      checkAuth(),
+      new Promise(resolve => setTimeout(resolve, 2000))
+    ]);
+
+    // Redirigir según estado de auth
+    if (authResult.authenticated) {
+      goto('/home');
+    } else {
+      goto('/onboarding');
+    }
+  }
+
+  init();
 </script>
 
 <div class="splash">

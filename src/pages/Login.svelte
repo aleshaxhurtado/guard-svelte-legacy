@@ -1,21 +1,16 @@
 <script>
-  import Scaffold from '@layout/Scaffold.svelte';
-  import Column from '@layout/Column.svelte';
-  import Row from '@layout/Row.svelte';
-  import Center from '@layout/Center.svelte';
-  import Expanded from '@layout/Expanded.svelte';
-  import SizedBox from '@layout/SizedBox.svelte';
+  // Layouts
+  import { Scaffold, Column, Row, Center, Expanded, SizedBox } from '@layouts';
   
-  import AppBar from '@molecules/AppBar.svelte';
-  import Card from '@molecules/Card.svelte';
+  // Molecules
+  import { AppBar, Card } from '@molecules';
   
-import Text from '@atoms/Text.svelte';
-import Button from '@atoms/Button.svelte';
-import Icon from '@atoms/Icon.svelte';
-import Input from '@atoms/Input.svelte';
+  // Atoms
+  import { Text, Button, Icon, Input } from '@atoms';
   
-  import { goto, goBack } from '../lib/router.js';
-  import { login } from '@services/auth.js';
+  // Services
+  import { goto, goBack } from '@lib/router.js';
+  import { login } from '@services';
 
   // Estado del formulario
   let email = '';

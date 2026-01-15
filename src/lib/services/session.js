@@ -11,36 +11,36 @@ const session = {
   // Estado de autenticación
   isAuthenticated: false,
   
-  // Datos del usuario de Firebase Auth
-  userId: null,
-  email: null,
-  displayName: null,
-  photoURL: null,
-  emailVerified: false,
+  // Auth UID de Firebase
+  authUid: null,
   
-  // Datos adicionales del usuario (Firestore)
-  user: null,
+  // Datos de la persona (Firestore: people/)
+  person: null,
   
-  // Rol del usuario
-  role: null,
+  // Asignaciones activas (Firestore: assignments/)
+  assignments: [],
+  
+  // Condominios donde trabaja (Firestore: condos/)
+  condos: [],
+  
+  // Asignación actual seleccionada (si trabaja en varios)
+  currentAssignment: null,
   
   // Timestamp de inicio de sesión
   loginAt: null
 };
 
 /**
- * Establece los datos de sesión
+ * Establece los datos de sesión después del login
  * @param {Object} data - Datos de sesión
  */
 export function setSession(data) {
   session.isAuthenticated = true;
-  session.userId = data.userId || null;
-  session.email = data.email || null;
-  session.displayName = data.displayName || null;
-  session.photoURL = data.photoURL || null;
-  session.emailVerified = data.emailVerified || false;
-  session.user = data.user || null;
-  session.role = data.role || null;
+  session.authUid = data.authUid || null;
+  session.person = data.person || null;
+  session.assignments = data.assignments || [];
+  session.condos = data.condos || [];
+  session.currentAssignment = data.assignments?.[0] || null;
   session.loginAt = Date.now();
 }
 
@@ -61,19 +61,62 @@ export function isLoggedIn() {
 }
 
 /**
- * Obtiene el ID del usuario actual
- * @returns {string|null}
+ * Obtiene la persona actual
+ * @returns {Object|null}
  */
-export function getUserId() {
-  return session.userId;
+export function getPerson() {
+  return session.person;
 }
 
 /**
- * Obtiene el rol del usuario actual
+ * Obtiene el ID de la persona actual
  * @returns {string|null}
  */
-export function getRole() {
-  return session.role;
+export function getPersonId() {
+  return session.person?.id || null;
+}
+
+/**
+ * Obtiene las asignaciones activas
+ * @returns {Array}
+ */
+export function getAssignments() {
+  return session.assignments;
+}
+
+/**
+ * Obtiene la asignación actual seleccionada
+ * @returns {Object|null}
+ */
+export function getCurrentAssignment() {
+  return session.currentAssignment;
+}
+
+/**
+ * Cambia la asignación actual (si trabaja en varios condominios)
+ * @param {string} assignmentId
+ */
+export function setCurrentAssignment(assignmentId) {
+  const assignment = session.assignments.find(a => a.id === assignmentId);
+  if (assignment) {
+    session.currentAssignment = assignment;
+  }
+}
+
+/**
+ * Obtiene el rol actual del guardia
+ * @returns {string|null}
+ */
+export function getCurrentRole() {
+  return session.currentAssignment?.role || null;
+}
+
+/**
+ * Obtiene el condominio actual
+ * @returns {Object|null}
+ */
+export function getCurrentCondo() {
+  return session.currentAssignment?.condo || null;
 }
 
 /**
@@ -81,12 +124,10 @@ export function getRole() {
  */
 export function clearSession() {
   session.isAuthenticated = false;
-  session.userId = null;
-  session.email = null;
-  session.displayName = null;
-  session.photoURL = null;
-  session.emailVerified = false;
-  session.user = null;
-  session.role = null;
+  session.authUid = null;
+  session.person = null;
+  session.assignments = [];
+  session.condos = [];
+  session.currentAssignment = null;
   session.loginAt = null;
 }

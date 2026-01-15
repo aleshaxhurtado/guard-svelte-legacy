@@ -94,6 +94,43 @@
 - No shared logic outside components unless requested
 - All markdown files (.md) MUST be created in `docs/` directory
 
+# 📥 IMPORTS — ORGANIZACIÓN
+- Organizar imports por grupos con comentarios
+- Usar barrel exports (index.js) para importar componentes
+- Orden de grupos:
+  1. Layouts
+  2. Molecules
+  3. Atoms
+  4. Services / Utils
+
+# EJEMPLO DE IMPORTS
+```svelte
+<script>
+  // Layouts
+  import { Scaffold, Column, Row, Center, Expanded, SizedBox } from '@layouts';
+  
+  // Molecules
+  import { AppBar, Card } from '@molecules';
+  
+  // Atoms
+  import { Text, Button, Icon, Input } from '@atoms';
+  
+  // Services
+  import { goto, goBack } from '@lib/router.js';
+  import { login, logout } from '@services';
+</script>
+```
+
+# ALIAS DISPONIBLES
+- `@layouts` → src/lib/layout (layouts)
+- `@atoms` → src/ui/atoms (átomos)
+- `@molecules` → src/ui/molecules (moléculas)
+- `@organisms` → src/ui/organisms (organismos)
+- `@services` → src/lib/services (servicios)
+- `@lib` → src/lib (utilidades)
+- `@transitions` → src/lib/transitions (transiciones)
+- `@assets` → src/assets (recursos)
+
 # 🎯 CODE STYLE GOALS
 - Code must be boring, explicit, and predictable
 - Code must be readable by junior developers

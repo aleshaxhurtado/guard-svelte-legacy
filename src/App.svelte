@@ -1,19 +1,31 @@
 <script>
-  import Center from '@layout/Center.svelte';
-  import Scaffold from '@layout/Scaffold.svelte';
+  // Layouts
+  import { Center, Scaffold } from '@layouts';
+  
+  // Pages
   import Login from '@pages/Login.svelte';
   import Home from '@pages/Home.svelte';
   import Splash from '@pages/Splash.svelte';
-  import { setRoutes, initRouter, getCurrentComponent, getNavigationDirection } from './lib/router.js';
-  import { initApp } from './lib/capacitor.js';
+  import Onboarding from '@pages/Onboarding.svelte';
+  import DevSeeder from '@pages/DevSeeder.svelte';
+  import Test from '@pages/Test.svelte';
+  
+  // Transitions
   import { pushIn, pushOut, popIn, popOut } from '@transitions';
+  
+  // Lib
+  import { setRoutes, initRouter, getCurrentComponent, getNavigationDirection } from '@lib/router.js';
+  import { initApp } from '@lib/capacitor.js';
 
   // Definir tus rutas aquí
   const routes = {
     '/': Splash,
     '/splash': Splash,
+    '/onboarding': Onboarding,
     '/login': Login,
     '/home': Home,
+    '/dev/seeder': DevSeeder,
+    '/test': Test,
   };
 
   let currentComponent = null;

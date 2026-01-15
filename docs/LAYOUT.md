@@ -7,19 +7,11 @@ Componentes de layout inspirados en Flutter. Todos usan **flexbox** exclusivamen
 ## 📦 Importar
 
 ```javascript
-import Scaffold from '@layout/Scaffold.svelte';
-import Column from '@layout/Column.svelte';
-import Row from '@layout/Row.svelte';
-import Center from '@layout/Center.svelte';
-import Expanded from '@layout/Expanded.svelte';
-import Stack from '@layout/Stack.svelte';
-import Positioned from '@layout/Positioned.svelte';
-import Container from '@layout/Container.svelte';
-import Padding from '@layout/Padding.svelte';
-import SizedBox from '@layout/SizedBox.svelte';
-import Scrollable from '@layout/Scrollable.svelte';
-import SafeArea from '@layout/SafeArea.svelte';
-import GestureDetector from '@layout/GestureDetector.svelte';
+import { 
+  Scaffold, Column, Row, Center, Expanded,
+  Stack, Positioned, Container, Padding,
+  SizedBox, Scrollable, SafeArea, GestureDetector 
+} from '@layouts';
 ```
 
 ---
