@@ -21,6 +21,7 @@ export default defineConfig({
       '@assets': path.resolve(__dirname, './src/assets'),
       '@transitions': path.resolve(__dirname, './src/lib/transitions/index.js'),
       '@services': path.resolve(__dirname, './src/lib/services'),
+      '@features': path.resolve(__dirname, './src/features'),
     },
   },
   // Configuración para Capacitor
