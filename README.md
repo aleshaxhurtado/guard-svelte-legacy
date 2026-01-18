@@ -178,3 +178,36 @@ Los commits siguen el estándar **Conventional Commits** en español:
 - `chore(ámbito): descripción` - Tareas de mantenimiento
 
 Ejemplo: `feat(auth): agregar página de login`
+
+## 🔄 Git Aliases (Sincronización entre equipos)
+
+Alias útiles para trabajar desde múltiples equipos (casa/oficina):
+
+### Configurar alias (ejecutar una vez por equipo)
+
+```bash
+# Alias para TRAER todo (descarta cambios locales y copia exacto del remoto)
+git config --global alias.sync '!git fetch --all && git reset --hard origin/main && git clean -fd && echo "✅ Sincronizado con el remoto"'
+
+# Alias para SUBIR todo (add, commit y push)
+git config --global alias.up '!f() { git add . && git commit -m "${1:-sync: actualizar cambios}" && git push && echo "✅ Todo subido al remoto"; }; f'
+```
+
+### Uso diario
+
+| Comando | Descripción |
+|---------|-------------|
+| `git sync` | Traer todo del remoto, descartando cambios locales |
+| `git up` | Subir todo con mensaje por defecto |
+| `git up "mensaje"` | Subir todo con mensaje personalizado |
+
+### Flujo de trabajo
+
+```
+🏠 Casa (noche):     terminas → git up
+🏢 Oficina (mañana): llegas   → git sync
+🏢 Oficina (tarde):  terminas → git up  
+🏠 Casa (noche):     llegas   → git sync
+```
+
+⚠️ **Importante:** `git sync` descarta TODOS los cambios locales. Asegúrate de haber hecho `git up` antes de cambiar de equipo.
