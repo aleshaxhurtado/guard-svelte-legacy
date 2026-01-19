@@ -6,7 +6,7 @@
   import { AppBar, Card } from '@molecules';
   
   // Atoms
-  import { Text, Button, Icon, Input } from '@atoms';
+  import { Text, Button, MaterialIcon, Input } from '@atoms';
   
   // Services
   import { goto, goBack } from '@lib/router.js';
@@ -46,7 +46,7 @@
     <AppBar centerTitle={true}>
       <div slot="leading">
         <button class="back-button" on:click={goBack}>
-          <Icon name="arrow-left" size="24px" color="var(--color-neutral-100)" />
+          <MaterialIcon name="arrow_back" size="24px" color="var(--color-neutral-100)" />
         </button>
       </div>
       <span slot="title">Login</span>
@@ -60,7 +60,7 @@
         <Column gap="24px" align="center">
             
             <div class="logo">
-              <Icon name="user" size="48px" color="var(--color-brand-primary)" />
+              <MaterialIcon name="person" size="48px" color="var(--color-brand-primary)" />
             </div>
             
             <Column gap="8px" align="center">

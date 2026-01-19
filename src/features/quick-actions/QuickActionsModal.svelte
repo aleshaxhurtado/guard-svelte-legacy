@@ -1,6 +1,6 @@
 <script>
   // Atoms
-  import { Icon } from '@atoms';
+  import { MaterialIcon } from '@atoms';
 
   // Props
   export let show = false;
@@ -13,11 +13,11 @@
 
   // Acciones disponibles
   const actions = [
-    { id: 'registro', label: 'Registro manual', icon: 'user-plus', color: '#5c6bc0', handler: () => { onRegistroManual(); onClose(); } },
-    { id: 'qr', label: 'Escanear QR', icon: 'qr-code', color: '#00af90', handler: () => { onEscanearQR(); onClose(); } },
-    { id: 'pedido', label: 'Registrar pedido', icon: 'package', color: '#ff7043', handler: () => { onRegistrarPedido(); onClose(); } },
-    { id: 'taxi', label: 'Registrar taxi', icon: 'car', color: '#ffca28', handler: () => { onRegistrarTaxi(); onClose(); } },
-    { id: 'proveedor', label: 'Registrar proveedor', icon: 'truck', color: '#26c6da', handler: () => { onRegistrarProveedor(); onClose(); } }
+    { id: 'registro', label: 'Registro manual', icon: 'person_add', color: '#5c6bc0', handler: () => { onRegistroManual(); onClose(); } },
+    { id: 'qr', label: 'Escanear QR', icon: 'qr_code_scanner', color: '#00af90', handler: () => { onEscanearQR(); onClose(); } },
+    { id: 'pedido', label: 'Registrar pedido', icon: 'inventory_2', color: '#ff7043', handler: () => { onRegistrarPedido(); onClose(); } },
+    { id: 'taxi', label: 'Registrar taxi', icon: 'local_taxi', color: '#ffca28', handler: () => { onRegistrarTaxi(); onClose(); } },
+    { id: 'proveedor', label: 'Registrar proveedor', icon: 'local_shipping', color: '#26c6da', handler: () => { onRegistrarProveedor(); onClose(); } }
   ];
 </script>
 
@@ -28,7 +28,7 @@
       <div class="actions-list">
         {#each actions as action}
           <button class="action-button" on:click={action.handler}>
-            <Icon name={action.icon} size="24px" color={action.color} />
+            <MaterialIcon name={action.icon} size="24px" color={action.color} />
             <span class="action-text">{action.label}</span>
           </button>
         {/each}
@@ -64,19 +64,15 @@
     border: none;
     padding: 0;
     cursor: default;
-    animation: fadeInBackdrop 0.15s ease forwards;
+    animation: fadeInBackdrop 0.08s ease-out forwards;
   }
 
   @keyframes fadeInBackdrop {
     from {
       opacity: 0;
-      backdrop-filter: blur(0px);
-      -webkit-backdrop-filter: blur(0px);
     }
     to {
       opacity: 1;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
     }
   }
 
@@ -88,14 +84,13 @@
     gap: 24px;
     padding: 24px;
     z-index: 1;
-    animation: scaleIn 0.2s ease 0.1s forwards;
-    opacity: 0;
+    animation: scaleIn 0.1s ease-out forwards;
   }
 
   @keyframes scaleIn {
     from {
       opacity: 0;
-      transform: scale(0.9);
+      transform: scale(0.95);
     }
     to {
       opacity: 1;

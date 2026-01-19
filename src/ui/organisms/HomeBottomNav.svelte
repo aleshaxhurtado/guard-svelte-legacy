@@ -1,6 +1,6 @@
 <script>
   // Atoms
-  import { Icon } from '@atoms';
+  import { MaterialIcon } from '@atoms';
 
   // Props
   export let activeItem = 'inicio';
@@ -11,10 +11,10 @@
   // Nav items
   const navItems = [
     { id: 'inicio', label: 'Inicio', icon: 'home' },
-    { id: 'alertas', label: 'Alertas', icon: 'bell' },
+    { id: 'alertas', label: 'Alertas', icon: 'notifications' },
     { id: 'fab', label: '', icon: '' }, // Placeholder para el FAB
-    { id: 'historial', label: 'Historial', icon: 'clock' },
-    { id: 'bitacora', label: 'Bitácora', icon: 'clipboard' }
+    { id: 'historial', label: 'Historial', icon: 'schedule' },
+    { id: 'bitacora', label: 'Bitácora', icon: 'assignment' }
   ];
 </script>
 
@@ -24,17 +24,18 @@
       <!-- FAB Central -->
       <div class="fab-container">
         <button class="fab-button {fabActive ? 'active' : ''}" on:click={onFabClick}>
-          <Icon name="plus" size="28px" color="#FFFFFF" />
+          <MaterialIcon name="add" size="28px" color="#FFFFFF" />
         </button>
+        <span class="fab-label">Registrar</span>
       </div>
     {:else}
       <button 
         class="nav-item {activeItem === item.id ? 'active' : ''}"
         on:click={() => onNavSelect(item.id)}
       >
-        <Icon 
+        <MaterialIcon 
           name={item.icon} 
-          size="20px" 
+          size="24px" 
           color={activeItem === item.id ? 'var(--color-brand-primary)' : 'var(--color-neutral-400)'} 
         />
         <span class="nav-label">{item.label}</span>
@@ -82,15 +83,17 @@
   /* FAB Button */
   .fab-container {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-end;
     position: relative;
     width: 72px;
+    padding-top: 28px;
   }
 
   .fab-button {
     position: absolute;
-    bottom: 8px;
+    top: -28px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -112,5 +115,12 @@
     transform: rotate(45deg);
     background: linear-gradient(135deg, #ff5252 0%, #d32f2f 100%);
     box-shadow: 0 4px 20px rgba(255, 82, 82, 0.4);
+  }
+
+  .fab-label {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--color-neutral-400);
+    margin-top: 4px;
   }
 </style>

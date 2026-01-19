@@ -5,7 +5,7 @@
   import { Scaffold, Column, SizedBox } from '@layouts';
   
   // Atoms
-  import { Text, Icon } from '@atoms';
+  import { Text, MaterialIcon } from '@atoms';
   
   // Organisms
   import { AccessList, HomeBottomNav } from '@organisms';
@@ -125,6 +125,10 @@
   // Scanner handlers
   function openScanner() { showScannerModal = true; }
   function closeScanner() { showScannerModal = false; }
+  function handleScanSuccess(result) {
+    console.log('QR escaneado:', result);
+    alert('Código QR detectado:\n' + result);
+  }
   
   // Quick actions handlers
   function handleRegistroManual() { console.log('Registro manual'); }
@@ -140,7 +144,7 @@
     <!-- Header -->
     <header class="header">
       <button class="icon-button" on:click={handleMenu}>
-        <Icon name="menu" size="22px" color="var(--color-neutral-100)" />
+        <MaterialIcon name="menu" size="24px" color="var(--color-neutral-100)" />
       </button>
       <div class="header-center">
         <Text size="14px" weight="500" color="var(--color-neutral-100)">
@@ -151,7 +155,7 @@
         </Text>
       </div>
       <button class="icon-button" on:click={handleNotifications}>
-        <Icon name="bell" size="22px" color="var(--color-neutral-100)" />
+        <MaterialIcon name="notifications" size="24px" color="var(--color-neutral-100)" />
       </button>
     </header>
 
@@ -172,7 +176,7 @@
           </button>
         </div>
         <div class="search-bar">
-          <Icon name="search" size="24px" color="var(--color-neutral-400)" />
+          <MaterialIcon name="search" size="24px" color="var(--color-neutral-400)" />
           <input type="text" placeholder="Buscar por unidad, residente, visitante o placa..." value={searchQuery} on:input={handleSearch} />
         </div>
       </div>
@@ -197,7 +201,7 @@
         <!-- Empty State -->
         {#if !hasItemsInTab()}
           <div class="empty-state">
-            <Icon name="users" size="48px" color="var(--color-neutral-500)" />
+            <MaterialIcon name="group" size="48px" color="var(--color-neutral-500)" />
             <SizedBox height="12px" />
             <Text size="14px" color="var(--color-neutral-400)">
               {#if activeTab === 'cola'}No hay visitas en cola
@@ -233,6 +237,7 @@
     <ScannerModal 
       show={showScannerModal}
       onClose={closeScanner}
+      onScanSuccess={handleScanSuccess}
     />
 
   </div>

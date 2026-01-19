@@ -5,7 +5,7 @@
     import { Scaffold, Column, Row, SizedBox } from '@layouts';
     
     // Atoms
-    import { Text, Icon } from '@atoms';
+    import { Text, MaterialIcon } from '@atoms';
     
     // Services
     import { goto } from '@lib/router.js';
@@ -98,9 +98,9 @@
     
     const navItems = [
       { id: 'inicio', label: 'Inicio', icon: 'home' },
-      { id: 'alertas', label: 'Alertas', icon: 'bell' },
-      { id: 'historial', label: 'Historial', icon: 'clock' },
-      { id: 'bitacora', label: 'Bitácora', icon: 'clipboard' }
+      { id: 'alertas', label: 'Alertas', icon: 'notifications' },
+      { id: 'historial', label: 'Historial', icon: 'schedule' },
+      { id: 'bitacora', label: 'Bitácora', icon: 'assignment' }
     ];
   
     // Panel de acceso rápido
@@ -219,7 +219,7 @@
       <!-- Header / AppBar -->
       <header class="header">
         <button class="icon-button" on:click={handleMenu}>
-          <Icon name="menu" size="22px" color="var(--color-neutral-100)" />
+          <MaterialIcon name="menu" size="24px" color="var(--color-neutral-100)" />
         </button>
         
         <div class="header-center">
@@ -232,7 +232,7 @@
         </div>
         
         <button class="icon-button" on:click={handleNotifications}>
-          <Icon name="bell" size="22px" color="var(--color-neutral-100)" />
+          <MaterialIcon name="notifications" size="24px" color="var(--color-neutral-100)" />
         </button>
       </header>
   
@@ -259,7 +259,7 @@
   
           <!-- Search Bar -->
           <div class="search-bar">
-            <Icon name="search" size="20px" color="var(--color-neutral-400)" />
+            <MaterialIcon name="search" size="24px" color="var(--color-neutral-400)" />
             <input 
               type="text" 
               placeholder="Buscar..."
@@ -306,8 +306,8 @@
       {#if !isKeyboardOpen}
         <div class="access-panel {showAccessPanel ? 'expanded' : 'collapsed'}">
           <button class="panel-toggle" on:click={toggleAccessPanel}>
-            <Icon 
-              name="arrow-down" 
+            <MaterialIcon 
+              name="expand_more" 
               size="24px" 
               color="var(--color-neutral-100)" 
             />
@@ -323,14 +323,14 @@
             <div class="access-actions">
               <button class="access-action-card" on:click={handleSinQR}>
                 <div class="action-icon">
-                  <Icon name="user-plus" size="32px" color="var(--color-neutral-100)" />
+                  <MaterialIcon name="person_add" size="32px" color="var(--color-neutral-100)" />
                 </div>
                 <Text size="14px" color="var(--color-neutral-100)">Sin QR</Text>
               </button>
               
               <button class="access-action-card" on:click={handleLeerQR}>
                 <div class="action-icon">
-                  <Icon name="qr-code" size="32px" color="var(--color-neutral-100)" />
+                  <MaterialIcon name="qr_code_scanner" size="32px" color="var(--color-neutral-100)" />
                 </div>
                 <Text size="14px" color="var(--color-neutral-100)">Leer QR</Text>
               </button>
@@ -347,7 +347,7 @@
               class="nav-item {activeNavItem === item.id ? 'active' : ''}"
               on:click={() => handleNavSelect(item.id)}
             >
-              <Icon 
+              <MaterialIcon 
                 name={item.icon} 
                 size="20px" 
                 color={activeNavItem === item.id ? 'var(--color-brand-primary)' : 'var(--color-neutral-400)'} 
