@@ -1,71 +1,77 @@
 // ========================================
-// Auth Service - Lógica de autenticación
+// Auth Service - Autenticación con Laravel
 // ========================================
 
-import { auth } from '../firebase.js';
-import { 
-  signInWithEmailAndPassword,
-  createUserWithEmailAndPassword,
-  signOut,
-  sendPasswordResetEmail,
-  onAuthStateChanged,
-  GoogleAuthProvider,
-  signInWithPopup
-} from 'firebase/auth';
+import { post, setAuthToken, clearAuthToken, getAuthToken } from './api.js';
 import { setSession, clearSession } from './session.js';
-import { loadGuardData } from './firestore.js';
+import { debugLog } from '../config.js';
 
 // ----------------------------------------
 // Login con email y password
 // ----------------------------------------
 export async function login(email, password) {
   try {
-    const userCredential = await signInWithEmailAndPassword(auth, email, password);
-    const user = userCredential.user;
+    debugLog('Auth', 'Iniciando login...');
     
-    // Cargar datos del guardia desde Firestore
-    const guardData = await loadGuardData(user.uid);
+    const response = await post('/guard-login', { email, password });
     
-    if (!guardData.success) {
-      // Si no tiene perfil en Firestore, cerrar sesión
-      await signOut(auth);
-      return { success: false, error: guardData.error };
+    // Extraer datos del response
+    const token = response.data?.token;
+    const user = response.data?.user;
+    
+    if (!token || !user) {
+      throw new Error('Respuesta de login inválida');
     }
     
-    // Guardar sesión con datos de Firestore
+    debugLog('Auth', 'Login exitoso, guardia:', user.name);
+    
+    // Guardar token
+    setAuthToken(token);
+    
+    // Extraer condominios/clientes donde trabaja
+    const clients = user.clients || [];
+    
+    // Guardar sesión con datos del guardia
     setSession({
-      authUid: user.uid,
-      person: guardData.person,
-      assignments: guardData.assignments,
-      condos: guardData.condos
+      authUid: user.id,
+      person: {
+        id: user.id,
+        name: [user.name, user.last_name].filter(Boolean).join(' '),
+        firstName: user.name,
+        lastName: user.last_name,
+        ci: user.ci,
+        phone: user.phone,
+        email: user.email,
+        address: user.address,
+        type: user.type,
+        status: user.status
+      },
+      assignments: clients.map(client => ({
+        id: client.pivot?.id,
+        clientId: client.id,
+        status: client.pivot?.status,
+        condo: {
+          id: client.id,
+          name: client.name,
+          type: client.type
+        }
+      })),
+      condos: clients.map(client => ({
+        id: client.id,
+        name: client.name,
+        type: client.type
+      }))
     });
     
     return { 
       success: true, 
-      user,
-      person: guardData.person,
-      assignments: guardData.assignments
+      user: user,
+      person: user,
+      assignments: clients
     };
   } catch (error) {
-    return { success: false, error: getErrorMessage(error.code) };
-  }
-}
-
-// ----------------------------------------
-// Registro con email y password
-// NOTA: El registro de guardias se hace desde otra app.
-// Esta función existe solo para casos especiales.
-// ----------------------------------------
-export async function register(email, password) {
-  try {
-    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-    const user = userCredential.user;
-    
-    // Solo retorna el usuario, NO inicia sesión automáticamente
-    // El perfil debe crearse desde la app de administración
-    return { success: true, user };
-  } catch (error) {
-    return { success: false, error: getErrorMessage(error.code) };
+    debugLog('Auth', 'Error en login:', error.message);
+    return { success: false, error: error.message };
   }
 }
 
@@ -74,11 +80,104 @@ export async function register(email, password) {
 // ----------------------------------------
 export async function logout() {
   try {
-    await signOut(auth);
+    debugLog('Auth', 'Cerrando sesión...');
+    
+    // Intentar notificar al servidor (opcional)
+    try {
+      await post('/guard-logout', {});
+    } catch (e) {
+      // Si falla el logout en servidor, no importa
+    }
+    
+    clearAuthToken();
     clearSession();
+    
+    debugLog('Auth', 'Sesión cerrada');
     return { success: true };
   } catch (error) {
-    return { success: false, error: error.message };
+    // Limpiar de todos modos
+    clearAuthToken();
+    clearSession();
+    return { success: true };
+  }
+}
+
+// ----------------------------------------
+// Verificar si está autenticado
+// ----------------------------------------
+export function isAuthenticated() {
+  return getAuthToken() !== null;
+}
+
+// ----------------------------------------
+// Verificar auth al iniciar (usando /guard-iam)
+// ----------------------------------------
+export async function checkAuth() {
+  const token = getAuthToken();
+  
+  if (!token) {
+    debugLog('Auth', 'No hay token guardado');
+    return { authenticated: false, user: null };
+  }
+  
+  try {
+    debugLog('Auth', 'Verificando token con /guard-iam...');
+    
+    const response = await post('/guard-iam', {});
+    const user = response.data?.user;
+    
+    if (!user) {
+      throw new Error('No se recibieron datos del usuario');
+    }
+    
+    debugLog('Auth', 'Token válido, guardia:', user.name);
+    
+    // Extraer condominios/clientes donde trabaja
+    const clients = user.clients || [];
+    
+    // Guardar sesión con datos del guardia
+    setSession({
+      authUid: user.id,
+      person: {
+        id: user.id,
+        name: [user.name, user.last_name].filter(Boolean).join(' '),
+        firstName: user.name,
+        lastName: user.last_name,
+        ci: user.ci,
+        phone: user.phone,
+        email: user.email,
+        address: user.address,
+        type: user.type,
+        status: user.status
+      },
+      assignments: clients.map(client => ({
+        id: client.pivot?.id,
+        clientId: client.id,
+        status: client.pivot?.status,
+        condo: {
+          id: client.id,
+          name: client.name,
+          type: client.type
+        }
+      })),
+      condos: clients.map(client => ({
+        id: client.id,
+        name: client.name,
+        type: client.type
+      }))
+    });
+    
+    return { 
+      authenticated: true, 
+      user: user,
+      person: user,
+      assignments: clients
+    };
+  } catch (error) {
+    debugLog('Auth', 'Token inválido:', error.message);
+    clearAuthToken();
+    clearSession();
+    return { authenticated: false, user: null };
   }
 }
 
@@ -87,132 +186,10 @@ export async function logout() {
 // ----------------------------------------
 export async function resetPassword(email) {
   try {
-    await sendPasswordResetEmail(auth, email);
+    await post('/guard-forgot-password', { email });
     return { success: true };
   } catch (error) {
-    return { success: false, error: getErrorMessage(error.code) };
+    return { success: false, error: error.message };
   }
 }
 
-// ----------------------------------------
-// Login con Google
-// ----------------------------------------
-export async function loginWithGoogle() {
-  try {
-    const provider = new GoogleAuthProvider();
-    const result = await signInWithPopup(auth, provider);
-    const user = result.user;
-    
-    // Cargar datos del guardia desde Firestore
-    const guardData = await loadGuardData(user.uid);
-    
-    if (!guardData.success) {
-      // Si no tiene perfil en Firestore, cerrar sesión
-      await signOut(auth);
-      return { success: false, error: guardData.error };
-    }
-    
-    // Guardar sesión con datos de Firestore
-    setSession({
-      authUid: user.uid,
-      person: guardData.person,
-      assignments: guardData.assignments,
-      condos: guardData.condos
-    });
-    
-    return { 
-      success: true, 
-      user,
-      person: guardData.person,
-      assignments: guardData.assignments
-    };
-  } catch (error) {
-    return { success: false, error: getErrorMessage(error.code) };
-  }
-}
-
-// ----------------------------------------
-// Obtener usuario actual
-// ----------------------------------------
-export function getCurrentUser() {
-  return auth.currentUser;
-}
-
-// ----------------------------------------
-// Escuchar cambios de autenticación
-// ----------------------------------------
-export function onAuthChange(callback) {
-  return onAuthStateChanged(auth, callback);
-}
-
-// ----------------------------------------
-// Verificar si está autenticado
-// ----------------------------------------
-export function isAuthenticated() {
-  return auth.currentUser !== null;
-}
-
-// ----------------------------------------
-// Verificar auth al iniciar (espera a Firebase)
-// ----------------------------------------
-export function checkAuth() {
-  return new Promise(async (resolve) => {
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      unsubscribe();
-      
-      if (user) {
-        // Usuario autenticado, cargar datos de Firestore
-        const guardData = await loadGuardData(user.uid);
-        
-        if (!guardData.success) {
-          // Tiene auth pero no perfil en Firestore
-          clearSession();
-          resolve({ 
-            authenticated: false, 
-            user: null,
-            error: guardData.error 
-          });
-          return;
-        }
-        
-        // Guardar sesión con datos de Firestore
-        setSession({
-          authUid: user.uid,
-          person: guardData.person,
-          assignments: guardData.assignments,
-          condos: guardData.condos
-        });
-        
-        resolve({ 
-          authenticated: true, 
-          user,
-          person: guardData.person,
-          assignments: guardData.assignments
-        });
-      } else {
-        // No autenticado
-        clearSession();
-        resolve({ authenticated: false, user: null });
-      }
-    });
-  });
-}
-
-// ----------------------------------------
-// Mensajes de error en español
-// ----------------------------------------
-function getErrorMessage(code) {
-  const errors = {
-    'auth/user-not-found': 'Usuario no encontrado',
-    'auth/wrong-password': 'Contraseña incorrecta',
-    'auth/email-already-in-use': 'El email ya está en uso',
-    'auth/weak-password': 'La contraseña debe tener al menos 6 caracteres',
-    'auth/invalid-email': 'Email inválido',
-    'auth/too-many-requests': 'Demasiados intentos. Intenta más tarde',
-    'auth/network-request-failed': 'Error de conexión',
-    'auth/popup-closed-by-user': 'Inicio de sesión cancelado',
-    'auth/invalid-credential': 'Credenciales inválidas',
-  };
-  
-  return errors[code] || 'Error de autenticación';
-}

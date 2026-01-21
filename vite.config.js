@@ -31,4 +31,10 @@ export default defineConfig({
   },
   // Base path para que funcione tanto en web como en móvil
   base: './',
+  // Servidor de desarrollo
+  server: {
+    host: true, // Expone en todas las interfaces de red (0.0.0.0)
+    port: 5173,
+    strictPort: false, // Si el puerto está ocupado, intenta el siguiente
+  },
 })

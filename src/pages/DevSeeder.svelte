@@ -7,74 +7,89 @@
   
   // Services
   import { goto } from '@lib/router.js';
-  import { getCurrentUser, onAuthChange } from '@services';
-  import { seedTestData, clearTestData, checkTestData, getSeedIds } from '@services';
+  import { login, checkAuth, isAuthenticated } from '@services';
+  import { getAccesses, confirmAccess } from '@services';
+  import { debugLog } from '@lib/config.js';
 
   // Estado
-  let user = null;
-  let testData = null;
-  let loading = true;
+  let email = '';
+  let password = '';
+  let loading = false;
   let message = '';
-  let messageType = 'info'; // 'info' | 'success' | 'error'
+  let messageType = 'info';
+  let authData = null;
+  let accessesData = null;
 
-  // Escuchar cambios de auth para obtener el usuario
-  onAuthChange((firebaseUser) => {
-    user = firebaseUser;
-    loadStatus();
-  });
-
-  // Cargar estado de datos de prueba
-  async function loadStatus() {
-    loading = true;
-    testData = await checkTestData();
-    loading = false;
-  }
-
-  // Crear datos de prueba
-  async function handleSeed() {
-    if (!user) {
-      showMessage('Debes iniciar sesión primero', 'error');
+  // Probar login
+  async function handleTestLogin() {
+    if (!email || !password) {
+      showMessage('Ingresa email y password', 'error');
       return;
     }
     
     loading = true;
-    const result = await seedTestData(user.uid, user.email);
+    message = '';
     
-    if (result.success) {
-      showMessage(result.message, 'success');
-      await loadStatus();
-    } else {
-      showMessage(result.error, 'error');
+    try {
+      debugLog('DevSeeder', 'Probando login...');
+      const result = await login(email, password);
+      debugLog('DevSeeder', 'Resultado login:', result);
+      
+      if (result.success) {
+        showMessage('Login exitoso!', 'success');
+        authData = result;
+      } else {
+        showMessage(result.error, 'error');
+      }
+    } catch (error) {
+      debugLog('DevSeeder', 'Error:', error);
+      showMessage(error.message, 'error');
     }
+    
     loading = false;
   }
 
-  // Borrar datos de prueba
-  async function handleClear() {
+  // Probar checkAuth (guard-iam)
+  async function handleTestIam() {
     loading = true;
-    const result = await clearTestData();
+    message = '';
     
-    if (result.success) {
-      showMessage(result.message, 'success');
-      await loadStatus();
-    } else {
-      showMessage(result.error, 'error');
+    try {
+      debugLog('DevSeeder', 'Probando /guard-iam...');
+      const result = await checkAuth();
+      debugLog('DevSeeder', 'Resultado IAM:', result);
+      
+      if (result.authenticated) {
+        showMessage('Token válido!', 'success');
+        authData = result;
+      } else {
+        showMessage('No autenticado', 'error');
+      }
+    } catch (error) {
+      debugLog('DevSeeder', 'Error:', error);
+      showMessage(error.message, 'error');
     }
+    
     loading = false;
   }
 
-  // Restablecer (borrar y crear)
-  async function handleReset() {
+  // Probar accesos
+  async function handleTestAccesses() {
     loading = true;
-    await clearTestData();
-    const result = await seedTestData(user.uid, user.email);
+    message = '';
     
-    if (result.success) {
-      showMessage('Datos restablecidos correctamente', 'success');
-      await loadStatus();
-    } else {
-      showMessage(result.error, 'error');
+    try {
+      debugLog('DevSeeder', 'Probando /accesses?fullType=P...');
+      const result = await getAccesses({ fullType: 'P' });
+      debugLog('DevSeeder', 'Resultado accesos:', result);
+      
+      accessesData = result;
+      showMessage(`${result.length} accesos obtenidos`, 'success');
+    } catch (error) {
+      debugLog('DevSeeder', 'Error:', error);
+      showMessage(error.message, 'error');
     }
+    
     loading = false;
   }
 
@@ -84,7 +99,7 @@
     messageType = type;
     setTimeout(() => {
       message = '';
-    }, 3000);
+    }, 5000);
   }
 
   // Volver al home
@@ -99,7 +114,7 @@
       <!-- Header -->
       <Row justify="space-between" align="center">
         <Text size="24px" weight="700" color="var(--color-neutral-100)">
-          Dev Seeder
+          API Tester
         </Text>
         <Button variant="ghost" size="small" onClick={handleBack}>
           Cerrar
@@ -107,98 +122,77 @@
       </Row>
 
       <Text size="14px" color="var(--color-neutral-400)">
-        Herramienta para crear datos de prueba en Firestore
+        Herramienta para probar la API de Laravel
       </Text>
 
       <SizedBox height="8px" />
 
-      <!-- Usuario actual -->
+      <!-- Test Login -->
       <div class="card">
         <Text size="12px" weight="600" color="var(--color-neutral-400)">
-          USUARIO ACTUAL
-        </Text>
-        <SizedBox height="8px" />
-        
-        {#if user}
-          <Text size="14px" color="var(--color-neutral-100)">
-            {user.email}
-          </Text>
-          <SizedBox height="4px" />
-          <Text size="12px" color="var(--color-neutral-500)" family="monospace">
-            UID: {user.uid}
-          </Text>
-        {:else}
-          <Text size="14px" color="var(--color-error-400)">
-            No hay sesión activa
-          </Text>
-        {/if}
-      </div>
-
-      <!-- Estado de datos -->
-      <div class="card">
-        <Text size="12px" weight="600" color="var(--color-neutral-400)">
-          ESTADO DE DATOS DE PRUEBA
+          TEST LOGIN
         </Text>
         <SizedBox height="12px" />
+        
+        <Column gap="12px">
+          <input 
+            type="email" 
+            placeholder="Email" 
+            bind:value={email}
+            class="input"
+          />
+          <input 
+            type="password" 
+            placeholder="Password" 
+            bind:value={password}
+            class="input"
+          />
+          <Button 
+            variant="primary" 
+            size="medium" 
+            fullWidth={true} 
+            onClick={handleTestLogin}
+            disabled={loading}
+          >
+            {loading ? 'Probando...' : 'Probar Login'}
+          </Button>
+        </Column>
+      </div>
 
-        {#if loading}
-          <Text size="14px" color="var(--color-neutral-400)">
-            Cargando...
-          </Text>
-        {:else if testData}
-          <div class="status-grid">
-            <div class="status-item">
-              <div class="status-dot {testData.person ? 'active' : 'inactive'}"></div>
-              <Text size="13px" color="var(--color-neutral-200)">Persona</Text>
-            </div>
-            <div class="status-item">
-              <div class="status-dot {testData.condos?.length > 0 ? 'active' : 'inactive'}"></div>
-              <Text size="13px" color="var(--color-neutral-200)">
-                Condominios ({testData.condos?.length || 0})
-              </Text>
-            </div>
-            <div class="status-item">
-              <div class="status-dot {testData.assignments?.length > 0 ? 'active' : 'inactive'}"></div>
-              <Text size="13px" color="var(--color-neutral-200)">
-                Asignaciones ({testData.assignments?.length || 0})
-              </Text>
-            </div>
-          </div>
+      <!-- Test IAM -->
+      <div class="card">
+        <Text size="12px" weight="600" color="var(--color-neutral-400)">
+          TEST /guard-iam
+        </Text>
+        <SizedBox height="12px" />
+        
+        <Button 
+          variant="secondary" 
+          size="medium" 
+          fullWidth={true} 
+          onClick={handleTestIam}
+          disabled={loading}
+        >
+          Verificar Token
+        </Button>
+      </div>
 
-          {#if testData.person}
-            <SizedBox height="16px" />
-            <div class="data-preview">
-              <Text size="11px" weight="600" color="var(--color-neutral-500)">PERSONA</Text>
-              <Text size="13px" color="var(--color-neutral-200)">{testData.person.name}</Text>
-              <Text size="12px" color="var(--color-neutral-400)">{testData.person.email}</Text>
-            </div>
-          {/if}
-
-          {#if testData.condos?.length > 0}
-            <SizedBox height="12px" />
-            <div class="data-preview">
-              <Text size="11px" weight="600" color="var(--color-neutral-500)">CONDOMINIOS</Text>
-              {#each testData.condos as condo}
-                <Text size="13px" color="var(--color-neutral-200)">{condo.name}</Text>
-              {/each}
-            </div>
-          {/if}
-
-          {#if testData.assignments?.length > 0}
-            <SizedBox height="12px" />
-            <div class="data-preview">
-              <Text size="11px" weight="600" color="var(--color-neutral-500)">ASIGNACIONES</Text>
-              {#each testData.assignments as assignment}
-                <Text size="13px" color="var(--color-neutral-200)">
-                  {assignment.role} - {assignment.shift}
-                  {#if assignment.company}
-                    <span class="company">({assignment.company})</span>
-                  {/if}
-                </Text>
-              {/each}
-            </div>
-          {/if}
-        {/if}
+      <!-- Test Accesses -->
+      <div class="card">
+        <Text size="12px" weight="600" color="var(--color-neutral-400)">
+          TEST /accesses
+        </Text>
+        <SizedBox height="12px" />
+        
+        <Button 
+          variant="secondary" 
+          size="medium" 
+          fullWidth={true} 
+          onClick={handleTestAccesses}
+          disabled={loading}
+        >
+          Obtener Accesos (fullType=P)
+        </Button>
       </div>
 
       <!-- Mensaje -->
@@ -208,61 +202,32 @@
         </div>
       {/if}
 
-      <!-- Acciones -->
-      <div class="card">
-        <Text size="12px" weight="600" color="var(--color-neutral-400)">
-          ACCIONES
-        </Text>
-        <SizedBox height="12px" />
-
-        <Column gap="12px">
-          <Button 
-            variant="primary" 
-            size="medium" 
-            fullWidth={true} 
-            onClick={handleSeed}
-            disabled={loading || !user || testData?.hasData}
-          >
-            Crear datos de prueba
-          </Button>
-
-          <Button 
-            variant="secondary" 
-            size="medium" 
-            fullWidth={true} 
-            onClick={handleReset}
-            disabled={loading || !user}
-          >
-            Restablecer datos
-          </Button>
-
-          <Button 
-            variant="ghost" 
-            size="medium" 
-            fullWidth={true} 
-            onClick={handleClear}
-            disabled={loading || !testData?.hasData}
-          >
-            Borrar datos de prueba
-          </Button>
-        </Column>
-      </div>
-
-      <!-- IDs de referencia -->
-      <div class="card">
-        <Text size="12px" weight="600" color="var(--color-neutral-400)">
-          IDs DE DOCUMENTOS
-        </Text>
-        <SizedBox height="8px" />
-        <div class="ids-list">
-          {#each Object.entries(getSeedIds()) as [key, value]}
-            <div class="id-row">
-              <Text size="12px" color="var(--color-neutral-400)">{key}:</Text>
-              <Text size="11px" color="var(--color-neutral-500)" family="monospace">{value}</Text>
-            </div>
-          {/each}
+      <!-- Resultado Auth -->
+      {#if authData}
+        <div class="card">
+          <Text size="12px" weight="600" color="var(--color-neutral-400)">
+            RESULTADO AUTH
+          </Text>
+          <SizedBox height="8px" />
+          <pre class="json">{JSON.stringify(authData, null, 2)}</pre>
         </div>
-      </div>
+      {/if}
+
+      <!-- Resultado Accesses -->
+      {#if accessesData}
+        <div class="card">
+          <Text size="12px" weight="600" color="var(--color-neutral-400)">
+            RESULTADO ACCESSES ({accessesData.length})
+          </Text>
+          <SizedBox height="8px" />
+          <pre class="json">{JSON.stringify(accessesData.slice(0, 3), null, 2)}</pre>
+          {#if accessesData.length > 3}
+            <Text size="12px" color="var(--color-neutral-500)">
+              ... y {accessesData.length - 3} más
+            </Text>
+          {/if}
+        </div>
+      {/if}
 
       <SizedBox height="24px" />
     </Column>
@@ -277,44 +242,18 @@
     padding: 16px;
   }
 
-  .status-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .status-item {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .status-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-  }
-
-  .status-dot.active {
-    background: var(--color-success-500);
-  }
-
-  .status-dot.inactive {
-    background: var(--color-neutral-600);
-  }
-
-  .data-preview {
-    background: var(--color-neutral-800);
-    border-radius: 8px;
+  .input {
+    width: 100%;
     padding: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
+    background: var(--color-neutral-800);
+    border: 1px solid var(--color-neutral-700);
+    border-radius: 8px;
+    color: var(--color-neutral-100);
+    font-size: 14px;
   }
 
-  .company {
-    color: var(--color-neutral-400);
-    font-size: 12px;
+  .input::placeholder {
+    color: var(--color-neutral-500);
   }
 
   .message {
@@ -338,15 +277,16 @@
     color: var(--color-neutral-200);
   }
 
-  .ids-list {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .id-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+  .json {
+    background: var(--color-neutral-800);
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 11px;
+    color: var(--color-neutral-300);
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+    max-height: 300px;
+    overflow-y: auto;
   }
 </style>

@@ -25,14 +25,30 @@
   function getActionText(type) {
     return type === 'delivery' ? 'Entrega a' : 'Visita a';
   }
+
+  // Obtener clase de estado para la barra lateral
+  function getStatusBarClass(status) {
+    if (status === 'approved') return 'bar-approved';
+    if (status === 'waiting') return 'bar-waiting';
+    if (status === 'rejected') return 'bar-rejected';
+    if (status === 'inside') return 'bar-inside';
+    return '';
+  }
 </script>
 
 {#if item}
   <button class="access-card" on:click={() => onClick(item)}>
+    <div class="status-bar {getStatusBarClass(item.status)}"></div>
     <div class="card-content">
-      <div class="unit-badge">{item.destination.unit}</div>
       <p class="visitor-name">{item.visitor.name}</p>
       <p class="resident-info">{getActionText(item.type)} {item.destination.residentName}</p>
+      <div class="unit-badge">
+        {#if item.destination.unitType}
+          {item.destination.unitType} {item.destination.unit}
+        {:else}
+          {item.destination.unit}
+        {/if}
+      </div>
     </div>
     <div class="status-badge {getStatusClass(item.status)}">
       {getStatusText(item.status)}
@@ -43,8 +59,8 @@
 <style>
   .access-card {
     display: flex;
-    align-items: center;
-    gap: 8px;
+    align-items: stretch;
+    gap: 10px;
     padding: 12px;
     background-color: #1e2126;
     border: 1px solid #252930;
@@ -52,6 +68,30 @@
     width: 100%;
     text-align: left;
     transition: background-color 0.2s ease;
+    overflow: hidden;
+  }
+
+  /* Barra de estado lateral */
+  .status-bar {
+    width: 2.5px;
+    flex-shrink: 0;
+    border-radius: 16px;
+  }
+
+  .status-bar.bar-approved {
+    background: var(--color-semantic-success);
+  }
+
+  .status-bar.bar-waiting {
+    background: var(--color-semantic-warning);
+  }
+
+  .status-bar.bar-rejected {
+    background: var(--color-semantic-error);
+  }
+
+  .status-bar.bar-inside {
+    background: var(--color-semantic-info);
   }
 
   .access-card:active {
@@ -62,33 +102,33 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 6px;
     min-width: 0;
   }
 
   .unit-badge {
     display: inline-flex;
     align-items: center;
-    padding: 4px 8px;
     background-color: #282d35;
-    border-radius: 8px;
+    padding: 4px 6px;
+    border-radius: 6px;
     font-size: 12px;
     font-weight: 600;
-    color: var(--color-neutral-100);
+    color: #949FB2;
     width: fit-content;
   }
 
   .visitor-name {
-    font-size: 14px;
-    font-weight: 500;
+    font-size: 15px;
+    font-weight: 550;
     color: var(--color-neutral-100);
     margin: 0;
   }
 
   .resident-info {
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 400;
-    color: #515762;
+    color: #868E9A;
     margin: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -102,6 +142,7 @@
     font-size: 11px;
     font-weight: 450;
     flex-shrink: 0;
+    align-self: center;
   }
 
   .status-badge.badge-approved {

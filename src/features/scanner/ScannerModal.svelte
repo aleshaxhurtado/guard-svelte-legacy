@@ -1,6 +1,8 @@
 <script>
   import { onDestroy } from 'svelte';
   import { Html5Qrcode } from 'html5-qrcode';
+  import { Camera } from '@capacitor/camera';
+  import { Capacitor } from '@capacitor/core';
   
   // Atoms
   import { MaterialIcon, Text } from '@atoms';
@@ -13,6 +15,7 @@
   // Estado
   let scanner = null;
   let isScanning = false;
+  let cameraReady = false;
   let error = null;
   let flashEnabled = false;
   let scannerElementId = 'qr-scanner-region';
@@ -24,28 +27,63 @@
     stopScanner();
   }
 
+  async function requestCameraPermission() {
+    // Solo pedir permisos nativos si estamos en una app nativa
+    if (Capacitor.isNativePlatform()) {
+      try {
+        const permission = await Camera.requestPermissions({ permissions: ['camera'] });
+        return permission.camera === 'granted';
+      } catch (err) {
+        console.error('Error requesting camera permission:', err);
+        return false;
+      }
+    }
+    // En web, el navegador pedirá permisos automáticamente
+    return true;
+  }
+
   async function startScanner() {
     // Pequeño delay para asegurar que el DOM esté listo
     await new Promise(resolve => setTimeout(resolve, 100));
     
     try {
       error = null;
+      
+      // Solicitar permisos de cámara (nativo)
+      const hasPermission = await requestCameraPermission();
+      if (!hasPermission) {
+        error = 'Permiso de cámara denegado. Por favor habilita el acceso en Configuración.';
+        return;
+      }
+      
       scanner = new Html5Qrcode(scannerElementId);
       
+      // Configuración optimizada para gama baja + escaneo rápido
       const config = {
-        fps: 10,
+        fps: 8,  // 8 fps es suficiente para QR y ahorra batería
         qrbox: { width: 250, height: 250 },
-        aspectRatio: 1.0
+        aspectRatio: window.innerHeight / window.innerWidth,
+        disableFlip: true,  // No voltear imagen (ahorra procesamiento)
+        videoConstraints: {
+          facingMode: "environment",
+          width: { ideal: 1280, max: 1280 },   // HD 720p máximo
+          height: { ideal: 720, max: 720 },
+          aspectRatio: { ideal: window.innerHeight / window.innerWidth },
+          advanced: [{ focusMode: "continuous" }]  // Enfoque continuo para escaneo rápido
+        }
       };
 
       await scanner.start(
-        { facingMode: "environment" },
+        config.videoConstraints,
         config,
         handleScanSuccess,
         handleScanError
       );
       
       isScanning = true;
+      
+      // Limpiar elementos visuales de html5-qrcode y esperar al video
+      cleanupScannerUI();
     } catch (err) {
       console.error('Error starting scanner:', err);
       error = getErrorMessage(err);
@@ -64,7 +102,43 @@
     }
     scanner = null;
     isScanning = false;
+    cameraReady = false;
     flashEnabled = false;
+  }
+
+  function cleanupScannerUI() {
+    // Eliminar todos los elementos visuales de html5-qrcode excepto el video
+    const container = document.getElementById(scannerElementId);
+    if (!container) return;
+
+    // Ocultar imágenes, SVGs, y otros elementos
+    const elementsToHide = container.querySelectorAll('img, svg, button, [id*="dashboard"], [id*="header"]');
+    elementsToHide.forEach(el => {
+      el.style.display = 'none';
+    });
+
+    // Hacer transparentes los fondos
+    const allDivs = container.querySelectorAll('div');
+    allDivs.forEach(div => {
+      div.style.background = 'transparent';
+      div.style.backgroundColor = 'transparent';
+      div.style.border = 'none';
+    });
+
+    // Esperar a que el video tenga datos y mostrar
+    const video = container.querySelector('video');
+    if (video) {
+      video.style.background = 'transparent';
+      
+      // Cuando el video tenga frames, mostrar la cámara
+      if (video.readyState >= 2) {
+        cameraReady = true;
+      } else {
+        video.addEventListener('loadeddata', () => {
+          cameraReady = true;
+        }, { once: true });
+      }
+    }
   }
 
   function handleScanSuccess(decodedText, decodedResult) {
@@ -129,28 +203,27 @@
     <!-- Video de cámara (fondo) -->
     <div class="camera-container">
       <div id={scannerElementId} class="camera-view"></div>
+      
+      <!-- Overlay negro hasta que la cámara esté lista -->
+      {#if !cameraReady}
+        <div class="camera-loading-overlay"></div>
+      {/if}
     </div>
     
     <!-- Overlay oscuro con hueco en el centro -->
     <div class="scanner-overlay">
-      <div class="overlay-top"></div>
-      <div class="overlay-middle">
-        <div class="overlay-side"></div>
-        <div class="scan-window">
-          <!-- Esquinas decorativas -->
-          <div class="corner top-left"></div>
-          <div class="corner top-right"></div>
-          <div class="corner bottom-left"></div>
-          <div class="corner bottom-right"></div>
-          
-          <!-- Línea de escaneo animada -->
-          {#if isScanning}
-            <div class="scan-line"></div>
-          {/if}
-        </div>
-        <div class="overlay-side"></div>
+      <div class="scan-window">
+        <!-- Esquinas decorativas -->
+        <div class="corner top-left"></div>
+        <div class="corner top-right"></div>
+        <div class="corner bottom-left"></div>
+        <div class="corner bottom-right"></div>
+        
+        <!-- Línea de escaneo animada -->
+        {#if isScanning}
+          <div class="scan-line"></div>
+        {/if}
       </div>
-      <div class="overlay-bottom"></div>
     </div>
     
     <!-- Header -->
@@ -225,6 +298,16 @@
     height: 100%;
   }
 
+  .camera-loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #000;
+    z-index: 5;
+  }
+
   /* Forzar que el video ocupe todo */
   :global(#qr-scanner-region video) {
     width: 100% !important;
@@ -233,12 +316,36 @@
   }
 
   /* Ocultar elementos UI de html5-qrcode */
-  :global(#qr-scanner-region img) {
+  :global(#qr-scanner-region img),
+  :global(#qr-scanner-region svg),
+  :global(#qr-scanner-region button) {
     display: none !important;
   }
 
   :global(#qr-scanner-region > div) {
     border: none !important;
+    background: transparent !important;
+  }
+
+  /* Ocultar placeholder/poster del video */
+  :global(#qr-scanner-region video) {
+    background: transparent !important;
+    poster: none !important;
+  }
+
+  :global(#qr-scanner-region video::poster) {
+    display: none !important;
+  }
+
+  /* Ocultar cualquier overlay interno de html5-qrcode */
+  :global(#qr-scanner-region__scan_region) {
+    background: transparent !important;
+  }
+
+  :global(#qr-scanner-region__dashboard_section),
+  :global(#qr-scanner-region__dashboard_section_swaplink),
+  :global(#qr-scanner-region__header_message) {
+    display: none !important;
   }
 
   /* Overlay con hueco transparente */
@@ -249,31 +356,17 @@
     right: 0;
     bottom: 0;
     display: flex;
-    flex-direction: column;
+    align-items: center;
+    justify-content: center;
     pointer-events: none;
-  }
-
-  .overlay-top,
-  .overlay-bottom {
-    flex: 1;
-    background: rgba(0, 0, 0, 0.7);
-  }
-
-  .overlay-middle {
-    display: flex;
-    height: 280px;
-  }
-
-  .overlay-side {
-    flex: 1;
-    background: rgba(0, 0, 0, 0.7);
   }
 
   .scan-window {
     position: relative;
     width: 280px;
     height: 280px;
-    flex-shrink: 0;
+    border-radius: 16px;
+    box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.7);
   }
 
   /* Esquinas del frame */

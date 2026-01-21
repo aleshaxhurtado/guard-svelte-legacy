@@ -47,11 +47,9 @@
 <style>
   .bottom-nav {
     display: flex;
-    align-items: center;
-    justify-content: space-around;
+    align-items: flex-end;
     background-color: var(--color-bg);
     border-top: 1px solid #1e2126;
-    padding: 12px 8px;
     padding-bottom: calc(12px + var(--safe-area-bottom));
     flex-shrink: 0;
   }
@@ -60,9 +58,10 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+    flex: 1 1 0;
+    min-width: 0;
     gap: 4px;
-    padding: 8px;
-    min-width: 72px;
+    padding: 8px 0;
     color: var(--color-neutral-400);
     transition: color 0.2s ease;
   }
@@ -87,7 +86,9 @@
     align-items: center;
     justify-content: flex-end;
     position: relative;
-    width: 72px;
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 8px 0;
     padding-top: 28px;
   }
 

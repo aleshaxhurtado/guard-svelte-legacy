@@ -8,19 +8,27 @@ let navigationDirection = 'forward'; // 'forward' | 'back'
 
 // Función para navegar a una ruta
 export function goto(route) {
-  if (route === currentRoute) return;
+  // Extraer solo el pathname (sin query params) para buscar la ruta
+  let routePath = route;
+  if (route.includes('?')) {
+    routePath = route.split('?')[0];
+  }
+  
+  if (routePath === currentRoute && route === window.location.pathname + window.location.search) return;
   
   navigationDirection = 'forward';
-  currentRoute = route;
-  window.history.pushState({ route }, '', route);
+  currentRoute = routePath;
   
-  // Buscar el componente para esta ruta
-  const component = routes[route];
+  // Guardar la URL completa (con query params) en el historial
+  window.history.pushState({ route: routePath, fullPath: route }, '', route);
+  
+  // Buscar el componente para esta ruta (solo pathname)
+  const component = routes[routePath];
   if (component) {
     currentComponent = component;
     // Disparar evento para que App.svelte se actualice
     window.dispatchEvent(new CustomEvent('routechange', { 
-      detail: { route, component, path: route, direction: 'forward' } 
+      detail: { route: routePath, component, path: route, direction: 'forward' } 
     }));
   }
 }
@@ -48,6 +56,7 @@ export function setRoutes(newRoutes) {
 export function initRouter() {
   // Escuchar cambios del historial (botón atrás/adelante del navegador)
   window.addEventListener('popstate', (event) => {
+    const fullPath = window.location.pathname + window.location.search;
     const route = event.state?.route || window.location.pathname || '/';
     currentRoute = route;
     
@@ -55,7 +64,7 @@ export function initRouter() {
     if (component) {
       currentComponent = component;
       window.dispatchEvent(new CustomEvent('routechange', { 
-        detail: { route, component, path: route, direction: navigationDirection } 
+        detail: { route, component, path: fullPath, direction: navigationDirection } 
       }));
       // Reset direction after dispatch
       navigationDirection = 'back'; // Default for browser back/forward buttons

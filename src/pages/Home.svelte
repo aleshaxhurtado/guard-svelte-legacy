@@ -16,7 +16,10 @@
   
   // Services
   import { goto } from '@lib/router.js';
-  import { getPerson, getCurrentAssignment } from '@services';
+  import { getPerson, getCurrentAssignment, subscribeToActiveAccesses } from '@services';
+  
+  // Config
+  import { debugLog, DEBUG_MODE } from '@lib/config.js';
 
   // ========================================
   // Estado de sesión
@@ -52,68 +55,123 @@
     window.visualViewport.addEventListener('resize', handleViewportResize);
   }
 
+  // ========================================
+  // Datos de accesos (tiempo real desde Firestore)
+  // ========================================
+  let accessList = [];
+  let isLoading = true;
+  let unsubscribeAccesses = null;
+
+  // Suscribirse a accesos del condominio actual
+  function initAccessesSubscription() {
+    debugLog('Home', 'Iniciando suscripción de accesos...');
+    
+    const condoId = currentAssignment?.condo?.id;
+    
+    if (!condoId) {
+      debugLog('Home', '⚠️ No hay condoId, abortando suscripción');
+      isLoading = false;
+      return;
+    }
+
+    debugLog('Home', '✅ condoId encontrado:', condoId);
+
+    unsubscribeAccesses = subscribeToActiveAccesses(condoId, (accesses) => {
+      debugLog('Home', 'Accesos recibidos:', accesses.length);
+      accessList = accesses;
+      isLoading = false;
+    });
+  }
+
+  // Iniciar suscripción
+  debugLog('Home', 'Componente inicializado');
+  initAccessesSubscription();
+
   onDestroy(() => {
+    // Cancelar suscripción de accesos
+    if (unsubscribeAccesses) {
+      unsubscribeAccesses();
+    }
+    
+    // Remover listener de viewport
     if (typeof window !== 'undefined' && window.visualViewport) {
       window.visualViewport.removeEventListener('resize', handleViewportResize);
     }
   });
 
   // ========================================
-  // Datos mock de accesos
+  // Filtros y contadores (REACTIVOS)
   // ========================================
-  let accessList = [
-    { id: 1, visitor: { name: 'Sofia Alcazar de la Torre' }, destination: { unit: 'CASA M3-01', residentName: 'Daniel Valencia Benavides' }, status: 'approved', type: 'visit' },
-    { id: 2, visitor: { name: 'Ernesto Perez Zambrano' }, destination: { unit: 'CASA M15-02', residentName: 'Antonella Dávalos Puente' }, status: 'approved', type: 'visit' },
-    { id: 3, visitor: { name: 'Valeria Montesinos Ugarte' }, destination: { unit: 'CASA M7-13', residentName: 'Ricardo Barrientos Tapia' }, status: 'approved', type: 'visit' },
-    { id: 4, visitor: { name: 'Gonzalo Iturralde Landa' }, destination: { unit: 'CASA M8-11', residentName: 'Amanda Morales Yañez' }, status: 'waiting', type: 'visit' },
-    { id: 5, visitor: { name: 'Ximena Bustamante Otero' }, destination: { unit: 'CASA M12-05', residentName: 'Rodrigo Costa Paz' }, status: 'rejected', type: 'visit' },
-    { id: 6, visitor: { name: 'Delivery Pedidos Ya' }, destination: { unit: 'CASA M2-08', residentName: 'Carolina Mendez' }, status: 'waiting', type: 'delivery' },
-    { id: 7, visitor: { name: 'Delivery Rappi' }, destination: { unit: 'CASA M5-03', residentName: 'Fernando Salazar' }, status: 'approved', type: 'delivery' },
-    { id: 8, visitor: { name: 'Marco Vidal Ponce' }, destination: { unit: 'CASA M1-01', residentName: 'Lucia Terrazas' }, status: 'inside', type: 'visit' },
-    { id: 9, visitor: { name: 'Patricia Rojas Luna' }, destination: { unit: 'CASA M9-04', residentName: 'Alberto Quiroga' }, status: 'inside', type: 'visit' }
-  ];
-
-  // ========================================
-  // Filtros y contadores
-  // ========================================
-  function getFilteredByStatus(status) {
-    return accessList.filter(item => {
-      // Filtrar por tab
-      if (activeTab === 'cola' && (item.status === 'inside' || item.type === 'delivery')) return false;
-      if (activeTab === 'pedidos' && (item.type !== 'delivery' || item.status === 'inside')) return false;
-      if (activeTab === 'adentro' && item.status !== 'inside') return false;
-      
-      // Filtrar por estado
-      if (item.status !== status) return false;
-      
-      // Filtrar por búsqueda
-      if (searchQuery) {
-        const query = searchQuery.toLowerCase();
-        return item.visitor.name.toLowerCase().includes(query) ||
-               item.destination.residentName.toLowerCase().includes(query) ||
-               item.destination.unit.toLowerCase().includes(query);
-      }
-      return true;
-    });
+  
+  // Función helper para filtrar por búsqueda
+  function matchesSearch(item, query) {
+    if (!query) return true;
+    const q = query.toLowerCase();
+    return item.visitor?.name?.toLowerCase().includes(q) ||
+           item.destination?.residentName?.toLowerCase().includes(q) ||
+           item.destination?.unit?.toLowerCase().includes(q);
   }
 
-  function hasItemsInTab() {
-    if (activeTab === 'cola') return accessList.some(i => i.status !== 'inside' && i.type !== 'delivery');
-    if (activeTab === 'pedidos') return accessList.some(i => i.type === 'delivery' && i.status !== 'inside');
-    if (activeTab === 'adentro') return accessList.some(i => i.status === 'inside');
-    return false;
-  }
+  // Contadores reactivos
+  $: colaCount = accessList.filter(i => i.status !== 'inside' && i.type !== 'delivery').length;
+  $: pedidosCount = accessList.filter(i => i.type === 'delivery' && i.status !== 'inside').length;
+  $: adentroCount = accessList.filter(i => i.status === 'inside').length;
 
-  function getColaCount() { return accessList.filter(i => i.status !== 'inside' && i.type !== 'delivery').length; }
-  function getPedidosCount() { return accessList.filter(i => i.type === 'delivery' && i.status !== 'inside').length; }
-  function getAdentroCount() { return accessList.filter(i => i.status === 'inside').length; }
+  // Listas filtradas reactivas para tab "cola"
+  $: colaApproved = accessList.filter(item => 
+    item.status === 'approved' && 
+    item.type !== 'delivery' && 
+    matchesSearch(item, searchQuery)
+  );
+  $: colaWaiting = accessList.filter(item => 
+    item.status === 'waiting' && 
+    item.type !== 'delivery' && 
+    matchesSearch(item, searchQuery)
+  );
+  $: colaRejected = accessList.filter(item => 
+    item.status === 'rejected' && 
+    item.type !== 'delivery' && 
+    matchesSearch(item, searchQuery)
+  );
+
+  // Listas filtradas reactivas para tab "pedidos"
+  $: pedidosApproved = accessList.filter(item => 
+    item.status === 'approved' && 
+    item.type === 'delivery' && 
+    matchesSearch(item, searchQuery)
+  );
+  $: pedidosWaiting = accessList.filter(item => 
+    item.status === 'waiting' && 
+    item.type === 'delivery' && 
+    matchesSearch(item, searchQuery)
+  );
+
+  // Lista filtrada reactiva para tab "adentro"
+  $: adentroList = accessList.filter(item => 
+    item.status === 'inside' && 
+    matchesSearch(item, searchQuery)
+  );
+
+  // Verificar si hay items en la tab actual
+  $: hasItemsInCurrentTab = 
+    (activeTab === 'cola' && colaCount > 0) ||
+    (activeTab === 'pedidos' && pedidosCount > 0) ||
+    (activeTab === 'adentro' && adentroCount > 0);
+
+  // Debug: mostrar análisis cuando cambia accessList
+  $: if (DEBUG_MODE && accessList.length > 0) {
+    debugLog('Home', 'Total accesos:', accessList.length, '| Cola:', colaCount, '| Pedidos:', pedidosCount, '| Adentro:', adentroCount);
+  }
 
   // ========================================
   // Handlers
   // ========================================
   function handleTabChange(tab) { activeTab = tab; }
   function handleSearch(event) { searchQuery = event.target.value; }
-  function handleCardClick(item) { console.log('Card clicked:', item); }
+  function handleCardClick(item) {
+    debugLog('Home', 'Card clicked:', item.id);
+    goto(`/access-detail?id=${item.id}`);
+  }
   function handleNavSelect(id) { activeNavItem = id; }
   function handleMenu() { console.log('Menu clicked'); }
   function handleNotifications() { console.log('Notifications clicked'); }
@@ -131,7 +189,7 @@
   }
   
   // Quick actions handlers
-  function handleRegistroManual() { console.log('Registro manual'); }
+  function handleRegistroManual() { goto('/registro-manual'); }
   function handleEscanearQR() { openScanner(); }
   function handleRegistrarPedido() { console.log('Registrar pedido'); }
   function handleRegistrarTaxi() { console.log('Registrar taxi'); }
@@ -166,13 +224,13 @@
       <div class="fixed-section">
         <div class="tabs-container">
           <button class="tab {activeTab === 'cola' ? 'active' : ''}" on:click={() => handleTabChange('cola')}>
-            En cola ({getColaCount()})
+            En cola ({colaCount})
           </button>
           <button class="tab {activeTab === 'pedidos' ? 'active' : ''}" on:click={() => handleTabChange('pedidos')}>
-            Pedidos ({getPedidosCount()})
+            Pedidos ({pedidosCount})
           </button>
           <button class="tab {activeTab === 'adentro' ? 'active' : ''}" on:click={() => handleTabChange('adentro')}>
-            Adentro ({getAdentroCount()})
+            Adentro ({adentroCount})
           </button>
         </div>
         <div class="search-bar">
@@ -184,22 +242,22 @@
       <!-- Scrollable List -->
       <div class="scrollable-list">
         {#if activeTab === 'cola'}
-          <AccessList items={getFilteredByStatus('approved')} title="Aprobados" onCardClick={handleCardClick} />
-          <AccessList items={getFilteredByStatus('waiting')} title="Esperando" onCardClick={handleCardClick} />
-          <AccessList items={getFilteredByStatus('rejected')} title="Rechazados" onCardClick={handleCardClick} />
+          <AccessList items={colaApproved} title="Aprobados" onCardClick={handleCardClick} />
+          <AccessList items={colaWaiting} title="Esperando" onCardClick={handleCardClick} />
+          <AccessList items={colaRejected} title="Rechazados" onCardClick={handleCardClick} />
         {/if}
 
         {#if activeTab === 'pedidos'}
-          <AccessList items={getFilteredByStatus('approved')} title="Aprobados" onCardClick={handleCardClick} />
-          <AccessList items={getFilteredByStatus('waiting')} title="Esperando" onCardClick={handleCardClick} />
+          <AccessList items={pedidosApproved} title="Aprobados" onCardClick={handleCardClick} />
+          <AccessList items={pedidosWaiting} title="Esperando" onCardClick={handleCardClick} />
         {/if}
 
         {#if activeTab === 'adentro'}
-          <AccessList items={getFilteredByStatus('inside')} title="Actualmente adentro" onCardClick={handleCardClick} />
+          <AccessList items={adentroList} title="Actualmente adentro" onCardClick={handleCardClick} />
         {/if}
 
         <!-- Empty State -->
-        {#if !hasItemsInTab()}
+        {#if !hasItemsInCurrentTab}
           <div class="empty-state">
             <MaterialIcon name="group" size="48px" color="var(--color-neutral-500)" />
             <SizedBox height="12px" />

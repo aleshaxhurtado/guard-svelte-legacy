@@ -14,6 +14,7 @@
 <div 
   class="app-bar {className}"
   class:elevation={elevation}
+  class:center-title={centerTitle}
   style="background-color: {backgroundColor};"
 >
   <div class="leading">
@@ -42,6 +43,11 @@
     padding: 8px 16px;
     gap: 16px;
     flex-shrink: 0;
+    position: relative;
+  }
+  
+  .app-bar.center-title {
+    justify-content: space-between;
   }
   
   .elevation {
@@ -52,6 +58,7 @@
     display: flex;
     align-items: center;
     flex-shrink: 0;
+    z-index: 1;
   }
   
   .title-container {
@@ -59,10 +66,24 @@
     align-items: center;
     flex: 1;
     min-width: 0;
+    position: relative;
   }
   
   .title-container.center {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
     justify-content: center;
+    pointer-events: none;
+  }
+  
+  .title-container.center .title,
+  .title-container.center :global(*) {
+    pointer-events: auto;
   }
   
   .title {
@@ -79,5 +100,6 @@
     align-items: center;
     gap: 8px;
     flex-shrink: 0;
+    z-index: 1;
   }
 </style>

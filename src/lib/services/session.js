@@ -11,16 +11,16 @@ const session = {
   // Estado de autenticación
   isAuthenticated: false,
   
-  // Auth UID de Firebase
+  // ID del usuario/guardia (Laravel)
   authUid: null,
   
-  // Datos de la persona (Firestore: people/)
+  // Datos de la persona/guardia
   person: null,
   
-  // Asignaciones activas (Firestore: assignments/)
+  // Asignaciones activas
   assignments: [],
   
-  // Condominios donde trabaja (Firestore: condos/)
+  // Condominios donde trabaja
   condos: [],
   
   // Asignación actual seleccionada (si trabaja en varios)

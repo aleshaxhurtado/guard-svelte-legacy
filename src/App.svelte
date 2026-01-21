@@ -9,6 +9,8 @@
   import Onboarding from '@pages/Onboarding.svelte';
   import DevSeeder from '@pages/DevSeeder.svelte';
   import Test from '@pages/Test.svelte';
+  import RegistroManual from '@pages/RegistroManual.svelte';
+  import AccessDetail from '@pages/AccessDetail.svelte';
   
   // Transitions
   import { pushIn, pushOut, popIn, popOut } from '@transitions';
@@ -24,6 +26,8 @@
     '/onboarding': Onboarding,
     '/login': Login,
     '/home': Home,
+    '/registro-manual': RegistroManual,
+    '/access-detail': AccessDetail,
     '/dev/seeder': DevSeeder,
     '/test': Test,
   };

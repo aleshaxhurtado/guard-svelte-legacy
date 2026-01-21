@@ -186,8 +186,11 @@ Alias útiles para trabajar desde múltiples equipos (casa/oficina):
 ### Configurar alias (ejecutar una vez por equipo)
 
 ```bash
-# Alias para TRAER todo (descarta cambios locales y copia exacto del remoto)
-git config --global alias.sync '!git fetch --all && git reset --hard origin/main && git clean -fd && echo "✅ Sincronizado con el remoto"'
+# Alias para TRAER todo (guarda backup y sincroniza con remoto)
+git config --global alias.sync '!git stash push -u -m "backup-antes-de-sync-$(date +%Y%m%d-%H%M%S)" 2>/dev/null; git fetch --all && git reset --hard origin/main && git clean -fd && echo "✅ Sincronizado con el remoto (backup guardado en stash)"'
+
+# Alias para DESHACER sync (recupera el último backup)
+git config --global alias.undo-sync '!git stash list | head -1 | grep -q "backup-antes-de-sync" && git stash pop || echo "❌ No hay backup de sync para recuperar"'
 
 # Alias para SUBIR todo (add, commit y push)
 git config --global alias.up '!f() { git add . && git commit -m "${1:-sync: actualizar cambios}" && git push && echo "✅ Todo subido al remoto"; }; f'
@@ -197,7 +200,8 @@ git config --global alias.up '!f() { git add . && git commit -m "${1:-sync: actu
 
 | Comando | Descripción |
 |---------|-------------|
-| `git sync` | Traer todo del remoto, descartando cambios locales |
+| `git sync` | Guarda backup en stash → sincroniza con remoto |
+| `git undo-sync` | Recupera el último backup (si hiciste sync por error) |
 | `git up` | Subir todo con mensaje por defecto |
 | `git up "mensaje"` | Subir todo con mensaje personalizado |
 
@@ -210,4 +214,18 @@ git config --global alias.up '!f() { git add . && git commit -m "${1:-sync: actu
 🏠 Casa (noche):     llegas   → git sync
 ```
 
-⚠️ **Importante:** `git sync` descarta TODOS los cambios locales. Asegúrate de haber hecho `git up` antes de cambiar de equipo.
+### Si haces sync por error
+
+```bash
+git sync        # ¡Ups! Debí hacer git up
+git undo-sync   # Recupera tus cambios del backup automático
+git up "mensaje" # Ahora sí, sube los cambios
+```
+
+### Ver backups guardados
+
+```bash
+git stash list  # Muestra todos los backups en stash
+```
+
+⚠️ **Importante:** `git sync` ahora guarda un backup automático antes de sincronizar, pero siempre es mejor asegurarte de hacer `git up` antes de cambiar de equipo.

@@ -13,7 +13,7 @@
 
   // Acciones disponibles
   const actions = [
-    { id: 'registro', label: 'Registro manual', icon: 'person_add', color: '#5c6bc0', handler: () => { onRegistroManual(); onClose(); } },
+    { id: 'registro', label: 'Registro sin QR', icon: 'person_add', color: '#5c6bc0', handler: () => { onRegistroManual(); onClose(); } },
     { id: 'qr', label: 'Escanear QR', icon: 'qr_code_scanner', color: '#00af90', handler: () => { onEscanearQR(); onClose(); } },
     { id: 'pedido', label: 'Registrar pedido', icon: 'inventory_2', color: '#ff7043', handler: () => { onRegistrarPedido(); onClose(); } },
     { id: 'taxi', label: 'Registrar taxi', icon: 'local_taxi', color: '#ffca28', handler: () => { onRegistrarTaxi(); onClose(); } },
